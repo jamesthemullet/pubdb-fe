@@ -23,7 +23,7 @@ test.describe("Docs page", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs");
 
-    const copyButton = page.getByRole("button", { name: "Copy to clipboard" }).first();
+    const copyButton = page.getByRole("button", { name: /^Cop(y|ied) to clipboard$/ }).first();
     await copyButton.click();
 
     await expect(copyButton).toHaveAccessibleName("Copied to clipboard");
