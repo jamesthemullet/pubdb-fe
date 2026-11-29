@@ -170,7 +170,7 @@ export default function PlaygroundPage(){
   }, [user]);
 
   if (!user) {
-    return <AuthGate context="Playground" />;
+    return <AuthGate context="Playground" headingLevel={1} />;
   }
 
   function toggleExpanded(endpoint: EndpointDef) {
