@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "Read the Pub DB Privacy Policy to understand how we collect, use, and protect your data.",
+  alternates: { canonical: "/privacy" },
   openGraph: {
     type: "website",
     title: "Privacy Policy | Pub DB",

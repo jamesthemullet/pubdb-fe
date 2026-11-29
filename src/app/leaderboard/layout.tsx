@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Leaderboard",
   description:
     "See who has contributed the most to the Pub DB database. Rankings by pubs added across different time periods.",
+  alternates: { canonical: "/leaderboard" },
   openGraph: {
     title: "Leaderboard | Pub DB",
     description:

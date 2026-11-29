@@ -36,10 +36,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const ogImage = [{ url: "/og-default.png", width: 1200, height: 630, alt: "Pub DB" }];
+  const canonical = `/pubs/${id}`;
   const fallback: Metadata = {
     title: "Pub Details",
     description:
       "View detailed information about this pub — location, amenities, opening hours, beer selection, and more.",
+    alternates: { canonical },
     openGraph: {
       title: "Pub Details | Pub DB",
       description:
@@ -63,6 +65,7 @@ export async function generateMetadata({
     return {
       title,
       description,
+      alternates: { canonical },
       openGraph: {
         title: `${title} | Pub DB`,
         description,

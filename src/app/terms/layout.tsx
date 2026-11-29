@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "Read the Pub DB Terms of Service governing your use of the platform and API.",
+  alternates: { canonical: "/terms" },
   openGraph: {
     type: "website",
     title: "Terms of Service | Pub DB",
