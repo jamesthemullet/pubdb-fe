@@ -94,8 +94,17 @@ export async function generateMetadata({
   return {
     title,
     description,
-    openGraph: { title: `${title} | Pub DB`, description },
-    twitter: { card: "summary", title: `${title} | Pub DB`, description },
+    openGraph: {
+      title: `${title} | Pub DB`,
+      description,
+      images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "Pub DB" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Pub DB`,
+      description,
+      images: [{ url: "/og-default.png", alt: "Pub DB" }],
+    },
   };
 }
 
