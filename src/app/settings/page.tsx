@@ -46,7 +46,7 @@ export default function SettingsPage() {
   const { user } = useAuth();
 
   if (!user) {
-    return <AuthGate context="Settings" />;
+    return <AuthGate context="Settings" headingLevel={1} />;
   }
 
   return (
