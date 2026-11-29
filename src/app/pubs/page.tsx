@@ -1048,7 +1048,9 @@ function PubsContent(): ReactElement {
                 )}
                 {/* TODO: improve amenity display (icons unclear, title tooltip unreliable) before re-enabling */}
                 {/* <th className={styles.thAmenities}>AMENITIES</th> */}
-                <th className={styles.thArrow} scope="col" aria-label="View" />
+                <th className={styles.thArrow} scope="col">
+                  <span className={styles.srOnly}>View</span>
+                </th>
               </tr>
             </thead>
             <tbody
