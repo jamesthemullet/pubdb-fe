@@ -17,4 +17,10 @@ describe("buildCityPageMetadata", () => {
       "Pubs in Newcastle upon Tyne"
     );
   });
+
+  it("names the amenity and city in the title when given an amenity label", () => {
+    const meta = buildCityPageMetadata("Leeds", 5, "Dog friendly");
+    expect(meta.title).toBe("Dog friendly pubs in Leeds");
+    expect(meta.description).toContain("5 dog friendly pubs in Leeds");
+  });
 });

@@ -40,6 +40,22 @@ describe("ApiPanel", () => {
     expect(screen.getByText(/"success": true/)).toBeInTheDocument();
   });
 
+  it("includes the amenity filter in the request line when given one", () => {
+    render(
+      <ApiPanel
+        city="Leeds"
+        pubs={[PUB]}
+        total={1}
+        pageSize={50}
+        amenity="isDogFriendly"
+      />
+    );
+
+    expect(
+      screen.getByText("GET /pubs?city=Leeds&amenities%5BisDogFriendly%5D=true")
+    ).toBeInTheDocument();
+  });
+
   it("links to the docs, pricing and register pages", () => {
     render(<ApiPanel city="Leeds" pubs={[PUB]} total={1} pageSize={50} />);
 

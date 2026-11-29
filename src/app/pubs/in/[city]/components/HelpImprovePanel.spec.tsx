@@ -89,4 +89,58 @@ describe("HelpImprovePanel", () => {
 
     expect(screen.getAllByRole("link", { name: /^pub \d$/i })).toHaveLength(5);
   });
+
+  describe("with an amenity", () => {
+    const AMENITY = { key: "isDogFriendly" as const, label: "Dog friendly" };
+
+    it("renders nothing when every pub has the amenity confirmed one way or the other", () => {
+      const { container } = render(
+        <HelpImprovePanel
+          city="Leeds"
+          pubs={[{ ...MINIMAL_PUB, isDogFriendly: true }, { ...COMPLETE_PUB, isDogFriendly: false }]}
+          amenity={AMENITY}
+        />
+      );
+      expect(container).toBeEmptyDOMElement();
+    });
+
+    it("lists pubs where the amenity is unknown, prompting to confirm it", () => {
+      render(
+        <HelpImprovePanel
+          city="Leeds"
+          pubs={[MINIMAL_PUB]}
+          amenity={AMENITY}
+        />
+      );
+
+      expect(
+        screen.getByRole("link", { name: /the incomplete arms/i })
+      ).toHaveAttribute("href", "/pubs/1");
+      expect(screen.getByText(/Dog friendly unknown/)).toBeInTheDocument();
+    });
+
+    it("excludes pubs where the amenity is already confirmed true or false", () => {
+      render(
+        <HelpImprovePanel
+          city="Leeds"
+          pubs={[
+            MINIMAL_PUB,
+            { ...MINIMAL_PUB, id: "3", name: "The Confirmed True", isDogFriendly: true },
+            { ...MINIMAL_PUB, id: "4", name: "The Confirmed False", isDogFriendly: false },
+          ]}
+          amenity={AMENITY}
+        />
+      );
+
+      expect(
+        screen.getByRole("link", { name: /the incomplete arms/i })
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /the confirmed true/i })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /the confirmed false/i })
+      ).not.toBeInTheDocument();
+    });
+  });
 });

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 import { CopyButton } from "@/app/docs/CopyButton";
+import type { PubAmenityKey } from "@/constants/pubFormFields";
 import { buildPubsApiSample, buildPubsRequestLine } from "@/lib/pubsApiRequest";
 import type { Pub } from "@/types/pub";
 import styles from "./ApiPanel.module.css";
@@ -10,6 +11,7 @@ type Props = {
   pubs: Pub[];
   total: number;
   pageSize: number;
+  amenity?: PubAmenityKey;
 };
 
 export default function ApiPanel({
@@ -17,10 +19,11 @@ export default function ApiPanel({
   pubs,
   total,
   pageSize,
+  amenity,
 }: Props): ReactElement | null {
   if (pubs.length === 0) return null;
 
-  const requestLine = buildPubsRequestLine({ city });
+  const requestLine = buildPubsRequestLine({ city, amenity });
   const sampleJson = JSON.stringify(
     buildPubsApiSample(pubs, total, pageSize),
     null,

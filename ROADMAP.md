@@ -82,7 +82,7 @@ returns this list, with a sign-up link).
   (`GET /pubs?city=Leeds`), a trimmed sample JSON response built from the pubs already on the
   page, a copy button (reuse the docs `CopyButton`), and links to `/docs`, pricing and
   `/register`. Include the pure request-builder helper and its tests in this step.
-- [ ] `/pubs/in/[city]/[amenity]` page reusing the city page's components, filtered by one amenity.
+- [x] `/pubs/in/[city]/[amenity]` page reusing the city page's components, filtered by one amenity.
   Only render (and only link to) combinations with at least ~3 pubs, to avoid thin pages. Reuse
   both panels: the API panel shows the amenity filter in its request
   (`GET /pubs?city=Leeds&amenities[isDogFriendly]=true`), and the help panel prompts visitors to
