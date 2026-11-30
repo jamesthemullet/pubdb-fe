@@ -116,33 +116,47 @@ empty page.
   `isAdmin`. Add an e2e test: an admin can open `/admin` and drill into a user; a non-admin is
   redirected.
 
-### 7. User ratings of pubs — *Data quality, Developer sign-ups, Retention*
-Signed-in users can give a pub a 1–5 star rating, and the pub detail page shows the average and the
-number of ratings. There's no rating data anywhere today. For pub-goers it's a reason to sign up and
-come back, and signing up puts them one step from an API key. For developers it's a new field:
-`averageRating` / `ratingCount` on `/api/v1` pub responses is data they can't get from the amenity
-flags, which helps retention and gives the docs and pricing pages something new to show. Stars
-only to start. Text reviews would need moderation.
+### 7. User ratings of pubs — *Engagement, Retention*
+Signed-in users give a pub an overall score from 0 to 10, and the pub detail page shows the number
+of ratings and the average. There's no rating data anywhere today, so for pub-goers it's a reason
+to sign up and come back. This is a **website-only** feature: pub rating data isn't exposed on
+`/api/v1`, so it doesn't appear on the docs, playground or pricing pages.
+
+Decided with `pubdbapi` (30 November 2026, see its ROADMAP feature 10 for the full list):
+
+- whole numbers 0–10, one overall score per user per pub, no text reviews
+- any signed-in user with a verified email can rate; closed pubs keep their ratings but take no new
+  ones (a user can still clear theirs)
+- the count is shown to everyone, logged-out visitors included; the average is shown once a pub
+  has at least 3 ratings. Individual ratings are private: only the summary and your own score
+- ratings are **not** contributions: they never change leaderboard rank or perks. They get their
+  own badges (First Round, Pub Crawler, Connoisseur, Well Travelled) and a "Pubs rated" stat
 
 - [ ] **Depends on `pubdbapi`:** feature 10 "User ratings of pubs" in that repo's roadmap: the
-  scope decision (stars only, who can rate, whether closed pubs can be rated), the `PubRating`
-  migration, `GET`/`PUT`/`DELETE /pubs/:id/rating`, and `averageRating`/`ratingCount` on `/api/v1`.
-  Don't start the steps below until the rating routes ship.
+  `PubRating` migration and `GET`/`PUT`/`DELETE /pubs/:id/rating`. Don't start the steps below
+  until the rating routes ship. The badge and leaderboard steps also need its badge and
+  `pubsRated` steps.
 - [ ] Route handlers in `src/app/api/pubs/[id]/rating/route.ts` proxying `GET`, `PUT` and `DELETE`
   to the backend, following the existing `src/app/api/pubs/[id]/route.ts` pattern, plus a
-  `PubRatingSummary` type in `src/types/`. Spec tests cover success, unauthenticated, invalid
-  score and unknown pub.
-- [ ] A `StarRating` component in `src/app/pubs/[id]/components/`: shows the average and count,
-  says "Not enough ratings yet" below the backend's minimum count, and lets a signed-in user set,
-  change or clear their own score. Keyboard accessible (a radio group, not clickable spans). Built
-  against stubbed data, with spec tests.
-- [ ] Wire `StarRating` into `PubDisplayView`. Logged-out visitors see the summary plus a "Sign in
-  to rate" link through the existing auth gate. Add an e2e test: a signed-in user rates a pub,
-  reloads and sees their score, then clears it.
-- [ ] Add `aggregateRating` to `pubJsonLd` when the pub has at least the minimum number of
-  ratings (omit it otherwise, since Google penalises thin or fake ratings), with tests.
-- [ ] Document `averageRating` / `ratingCount` on the docs pages and in the playground sample
-  responses, and list ratings as a field on the pricing/features page.
+  `PubRatingSummary` type (`count`, `average | null`, `myScore?`) in `src/types/`. Spec tests cover
+  success, unauthenticated, invalid score, closed pub and unknown pub.
+- [ ] A `PubRating` component in `src/app/pubs/[id]/components/`: shows the count and average (or
+  "Not enough ratings yet" while the average is `null`), and lets a signed-in user set, change or
+  clear their own score with an 11-option 0–10 radio group (not a slider, not clickable spans):
+  arrow-key navigable and compact enough to fit on a phone. Closed pubs show the summary with the
+  input disabled, except for clearing an existing score. Built against stubbed data, with spec
+  tests.
+- [ ] Wire `PubRating` into `PubDisplayView`. Logged-out visitors see the summary plus a "Sign in
+  to rate" link through the existing auth gate; signed-in users with an unverified email see a
+  prompt to verify. Add an e2e test: a signed-in user rates a pub, reloads and sees their score,
+  then clears it.
+- [ ] Add `aggregateRating` (`ratingValue`, `ratingCount`, `bestRating: 10`, `worstRating: 0`) to
+  `pubJsonLd` only when the pub has at least 3 ratings. Leave it out otherwise, since Google
+  penalises thin ratings. Tests in `src/lib/pubJsonLd.spec.ts`.
+- [ ] Add a "Pubs rated" column to `LeaderboardClient` for each period, from the leaderboard's new
+  `pubsRated` field. The ordering doesn't change. Spec tests.
+- [ ] Show the four rating badges, and rating badges in "next closest", wherever contribution
+  badges are shown today. Spec tests.
 
 ---
 *PubDB — product roadmap, 2 September 2026 (admin dashboard added 26 October 2026, user ratings added 30 November 2026)*
