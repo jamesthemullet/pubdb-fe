@@ -116,5 +116,33 @@ empty page.
   `isAdmin`. Add an e2e test: an admin can open `/admin` and drill into a user; a non-admin is
   redirected.
 
+### 7. User ratings of pubs — *Data quality, Developer sign-ups, Retention*
+Signed-in users can give a pub a 1–5 star rating, and the pub detail page shows the average and the
+number of ratings. There's no rating data anywhere today. For pub-goers it's a reason to sign up and
+come back, and signing up puts them one step from an API key. For developers it's a new field:
+`averageRating` / `ratingCount` on `/api/v1` pub responses is data they can't get from the amenity
+flags, which helps retention and gives the docs and pricing pages something new to show. Stars
+only to start. Text reviews would need moderation.
+
+- [ ] **Depends on `pubdbapi`:** feature 10 "User ratings of pubs" in that repo's roadmap: the
+  scope decision (stars only, who can rate, whether closed pubs can be rated), the `PubRating`
+  migration, `GET`/`PUT`/`DELETE /pubs/:id/rating`, and `averageRating`/`ratingCount` on `/api/v1`.
+  Don't start the steps below until the rating routes ship.
+- [ ] Route handlers in `src/app/api/pubs/[id]/rating/route.ts` proxying `GET`, `PUT` and `DELETE`
+  to the backend, following the existing `src/app/api/pubs/[id]/route.ts` pattern, plus a
+  `PubRatingSummary` type in `src/types/`. Spec tests cover success, unauthenticated, invalid
+  score and unknown pub.
+- [ ] A `StarRating` component in `src/app/pubs/[id]/components/`: shows the average and count,
+  says "Not enough ratings yet" below the backend's minimum count, and lets a signed-in user set,
+  change or clear their own score. Keyboard accessible (a radio group, not clickable spans). Built
+  against stubbed data, with spec tests.
+- [ ] Wire `StarRating` into `PubDisplayView`. Logged-out visitors see the summary plus a "Sign in
+  to rate" link through the existing auth gate. Add an e2e test: a signed-in user rates a pub,
+  reloads and sees their score, then clears it.
+- [ ] Add `aggregateRating` to `pubJsonLd` when the pub has at least the minimum number of
+  ratings (omit it otherwise, since Google penalises thin or fake ratings), with tests.
+- [ ] Document `averageRating` / `ratingCount` on the docs pages and in the playground sample
+  responses, and list ratings as a field on the pricing/features page.
+
 ---
-*PubDB — product roadmap, 2 September 2026 (admin dashboard added 26 October 2026)*
+*PubDB — product roadmap, 2 September 2026 (admin dashboard added 26 October 2026, user ratings added 30 November 2026)*
