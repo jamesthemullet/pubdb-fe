@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Changelog",
   description: "Every notable change to the Pub DB API, newest first.",
+  alternates: {
+    canonical: "/changelog",
+  },
   openGraph: {
     title: "Changelog | Pub DB",
     description: "Every notable change to the Pub DB API, newest first.",

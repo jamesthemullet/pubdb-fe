@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "API Documentation",
   description:
     "Explore the Pub DB REST API. Access over 12,000 pubs with a simple API key. Quickstart guides, endpoint reference, and code examples.",
+  alternates: {
+    canonical: "/docs",
+  },
   openGraph: {
     title: "API Documentation | Pub DB",
     description:
