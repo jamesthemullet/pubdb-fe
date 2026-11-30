@@ -218,7 +218,7 @@ function AddPubPageContent(){
 
   // Auth gates
   if (!user) {
-    return <AuthGate context="Add pub" />;
+    return <AuthGate context="Add pub" headingLevel={1} />;
   }
 
   const amenityFields = PUB_AMENITY_FIELDS.filter((f) => f.key !== "isIndependent");

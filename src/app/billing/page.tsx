@@ -341,7 +341,7 @@ export default function BillingPage(){
   const isHobby = billingData?.plan.tier?.toUpperCase() === "HOBBY";
 
   if (!user) {
-    return <AuthGate context="Billing" />;
+    return <AuthGate context="Billing" headingLevel={1} />;
   }
 
   return (

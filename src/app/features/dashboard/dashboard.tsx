@@ -573,7 +573,7 @@ const Dashboard = (): React.JSX.Element | null => {
     !nudgeDismissed;
 
   if (!authUser) {
-    return <AuthGate context="API keys" />;
+    return <AuthGate context="API keys" headingLevel={1} />;
   }
 
   if (loading) {
