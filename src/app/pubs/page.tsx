@@ -190,6 +190,39 @@ const PubCard = memo(function PubCard({
   );
 });
 
+function PubsPageHeader(): ReactElement {
+  return (
+    <div className={styles.pageHeader}>
+      <div className={styles.pageHeaderLeft}>
+        <div className={styles.pageTitle}>
+          <h1 className={styles.heading}>All pubs</h1>
+          <span className={styles.apiBadge}>
+            <code>GET /pubs</code>
+          </span>
+        </div>
+        <p className={styles.pageDescription}>
+          Browse the live database. This view calls the same backend data
+          as the public API, plus authenticated filters (like "Edited by
+          me") that aren't part of the public contract.
+        </p>
+      </div>
+      <div className={styles.pageHeaderActions}>
+        <Link href="/add-pub" className={styles.btnPrimary}>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M6 1v10M1 6h10"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+          Add pub
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function PubsContent(): ReactElement {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -563,35 +596,7 @@ function PubsContent(): ReactElement {
 
   return (
     <div className={styles.page}>
-      {/* Page header */}
-      <div className={styles.pageHeader}>
-        <div className={styles.pageHeaderLeft}>
-          <div className={styles.pageTitle}>
-            <h1 className={styles.heading}>All pubs</h1>
-            <span className={styles.apiBadge}>
-              <code>GET /pubs</code>
-            </span>
-          </div>
-          <p className={styles.pageDescription}>
-            Browse the live database. This view calls the same backend data
-            as the public API, plus authenticated filters (like "Edited by
-            me") that aren't part of the public contract.
-          </p>
-        </div>
-        <div className={styles.pageHeaderActions}>
-          <Link href="/add-pub" className={styles.btnPrimary}>
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path
-                d="M6 1v10M1 6h10"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-            Add pub
-          </Link>
-        </div>
-      </div>
+      <PubsPageHeader />
 
       {/* Controls */}
       <div className={styles.controls}>
@@ -1105,7 +1110,13 @@ function PubsContent(): ReactElement {
 
 export default function Pubs(): ReactElement {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <div className={styles.page}>
+          <PubsPageHeader />
+        </div>
+      }
+    >
       <PubsContent />
     </Suspense>
   );
