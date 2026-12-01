@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Browse Pubs",
   description:
     "Search and browse thousands of pubs from around the world. Filter by location, amenities, beer types, and more.",
+  alternates: {
+    canonical: "/pubs",
+  },
   openGraph: {
     title: "Browse Pubs | Pub DB",
     description:
