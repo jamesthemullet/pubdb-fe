@@ -1,33 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { buildPubJsonLd, type PubForJsonLd } from "@/lib/pubJsonLd";
-import { getServerApiUrl, getTestingApiKeyHeader } from "@/lib/serverApiUrl";
+import { fetchPub } from "./fetchPub";
 
 const SITE_URL = "https://www.thepubdb.com";
-
-type PubMetaShape = Partial<PubForJsonLd>;
-
-async function fetchPubForLayout(id: string): Promise<PubMetaShape | null> {
-  try {
-    const apiUrl = getServerApiUrl();
-    const headers = getTestingApiKeyHeader();
-    const res = await fetch(`${apiUrl}/api/v1/pubs/${id}`, {
-      headers,
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    const raw: unknown = await res.json().catch(() => null);
-    const pub =
-      raw !== null && typeof raw === "object" && !Array.isArray(raw)
-        ? "data" in raw
-          ? (raw as { data: PubMetaShape }).data
-          : (raw as PubMetaShape)
-        : null;
-    return pub?.name ? pub : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -60,7 +36,7 @@ export async function generateMetadata({
   };
 
   try {
-    const pub = await fetchPubForLayout(id);
+    const pub = await fetchPub(id);
     if (!pub?.name) return fallback;
     const title = pub.city ? `${pub.name} — ${pub.city}` : pub.name;
     const description = `View details, amenities, opening hours, and more for ${pub.name}${pub.city ? ` in ${pub.city}` : ""}.`;
@@ -95,7 +71,7 @@ export default async function PubLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const pub = await fetchPubForLayout(id);
+  const pub = await fetchPub(id);
   const hasRequiredFields = pub?.name && pub.address && pub.city && pub.postcode && pub.country;
 
   if (!hasRequiredFields) return <>{children}</>;
