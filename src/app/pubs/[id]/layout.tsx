@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { buildPubJsonLd, type PubForJsonLd } from "@/lib/pubJsonLd";
 import { fetchPub } from "./fetchPub";
@@ -72,7 +73,9 @@ export default async function PubLayout({
 }) {
   const { id } = await params;
   const pub = await fetchPub(id);
-  const hasRequiredFields = pub?.name && pub.address && pub.city && pub.postcode && pub.country;
+  if (!pub) notFound();
+
+  const hasRequiredFields = pub.name && pub.address && pub.city && pub.postcode && pub.country;
 
   if (!hasRequiredFields) return <>{children}</>;
 
