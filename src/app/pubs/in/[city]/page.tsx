@@ -44,6 +44,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: `/pubs/in/${slug}`,
+    },
     openGraph: { title: `${title} | Pub DB`, description },
     twitter: { card: "summary", title: `${title} | Pub DB`, description },
   };
