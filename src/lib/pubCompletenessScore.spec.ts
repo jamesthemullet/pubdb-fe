@@ -26,7 +26,7 @@ describe("pubCompletenessScore", () => {
     expect(missing).toContain("beer types");
     expect(missing).toContain("website");
     expect(missing).toContain("phone");
-    expect(missing).toContain("beer garden");
+    expect(missing).toContain("beer garden details");
     expect(missing).toContain("Pool table");
     expect(missing).toContain("Darts board");
   });

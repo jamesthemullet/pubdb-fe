@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   },
   description:
     "Browse and contribute to probably the world's best database of pubs. Search pubs by name, city, or address.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     url: "https://www.thepubdb.com",
