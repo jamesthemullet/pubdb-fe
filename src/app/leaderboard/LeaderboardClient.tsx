@@ -427,9 +427,10 @@ export default function LeaderboardClient({ data }: { data: LeaderboardData }): 
           <span className={styles.snapshotDot} aria-hidden="true" />
           <span>
             {data.generatedAt
-              ? `Snapshot ${new Date(data.generatedAt).toLocaleTimeString([], {
+              ? `Snapshot ${new Date(data.generatedAt).toLocaleTimeString("en-GB", {
                   hour: "2-digit",
                   minute: "2-digit",
+                  timeZone: "Europe/London",
                 })}`
               : "Snapshot …"}
           </span>
@@ -446,9 +447,10 @@ export default function LeaderboardClient({ data }: { data: LeaderboardData }): 
               <span className={styles.metaDivider}>·</span>
               <span>
                 since{" "}
-                {new Date(period.since).toLocaleDateString([], {
+                {new Date(period.since).toLocaleDateString("en-GB", {
                   month: "short",
                   day: "numeric",
+                  timeZone: "Europe/London",
                 })}
               </span>
             </>
