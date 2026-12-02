@@ -40,6 +40,13 @@ also show the API behind it, e.g. "get this data via the API" with the exact req
 that link in the feature's description. Don't propose consumer features (favourites, social,
 fun extras) on engagement grounds alone.
 
+Don't build what customers would build on the API. The website must not become a consumer pub
+finder that competes with the apps developers pay to make: no pages or features that answer a
+specific pub-goer question from the data, such as "dog-friendly pubs in Leeds", "pubs open
+late near me" or "best beer gardens in Bristol". Broad coverage views (every pub in a city, so
+people and search engines can see what the database holds) are fine. Check ROADMAP.md for
+features already listed as "Not doing" and never propose them again.
+
 Also covers more than new features:
 
 - **Findability and SEO for developers**: docs, pricing and coverage pages that rank for API
