@@ -94,6 +94,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: {
+      canonical: `/pubs/in/${slug}`,
+    },
     openGraph: {
       title: `${title} | Pub DB`,
       description,

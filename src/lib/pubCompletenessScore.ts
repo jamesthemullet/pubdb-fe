@@ -26,7 +26,7 @@ export function pubCompletenessScore(pub: Pub): CompletenessResult {
     { label: "beer types", filled: hasBeerTypes },
     { label: "website", filled: !!pub.website?.trim() },
     { label: "phone", filled: !!pub.phone?.trim() },
-    { label: "beer garden", filled: !!pub.beerGardens?.length },
+    { label: "beer garden details", filled: !!pub.beerGardens?.length },
     ...amenityChecks,
   ];
 
