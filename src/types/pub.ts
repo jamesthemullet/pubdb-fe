@@ -54,6 +54,20 @@ export type PubHistoryChange = {
   to: unknown;
 };
 
+export type PubsPagination = {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+};
+
+export type PubsListResponse = {
+  data: Pub[];
+  pagination?: PubsPagination;
+};
+
 export type PubHistoryEntry = {
   id: string;
   action: string;
