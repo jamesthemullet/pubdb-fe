@@ -525,6 +525,10 @@
 }
 
 @media (max-width: 600px) {
+  .titleRow {
+    flex-wrap: wrap;
+  }
+
   .fieldLeft {
     min-width: unset;
   }
