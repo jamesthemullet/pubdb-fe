@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { buildCityPageMetadata } from "@/lib/cityPageMetadata";
 import { findCityBySlug } from "@/lib/citySlug";
+import { buildCityItemListJsonLd } from "@/lib/pubJsonLd";
 import { getServerApiUrl, getTestingApiKeyHeader } from "@/lib/serverApiUrl";
 import type { Pub } from "@/types/pub";
 import ApiPanel from "./components/ApiPanel";
@@ -11,6 +12,7 @@ import HelpImprovePanel from "./components/HelpImprovePanel";
 import styles from "./page.module.css";
 
 const PAGE_SIZE = 50;
+const SITE_URL = "https://www.thepubdb.com";
 
 function pubLocation(pub: Pub): string {
   const area = pub.area || pub.borough || null;
@@ -120,9 +122,16 @@ export default async function CityPubsPage({
 
   const { city, pubs, total } = resolved;
   const pubWord = total === 1 ? "pub" : "pubs";
+  const cityPageUrl = `${SITE_URL}/pubs/in/${slug}`;
+  const itemListJsonLd = buildCityItemListJsonLd(pubs, cityPageUrl, SITE_URL);
 
   return (
     <div className={styles.page}>
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD requires inline script content; data is JSON-serialized, not raw HTML.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+      />
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
         <Link href="/pubs" className={styles.breadcrumbLink}>
           Pubs
