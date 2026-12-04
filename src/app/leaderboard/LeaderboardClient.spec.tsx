@@ -145,9 +145,24 @@ describe("LeaderboardClient", () => {
 		expect(screen.queryByText("YOUR RANK")).not.toBeInTheDocument();
 	});
 
-	it("shows the snapshot timestamp from generatedAt", () => {
+	it("shows the snapshot timestamp from generatedAt, pinned to en-GB/Europe-London so it matches on both server and client", () => {
 		render(<LeaderboardClient data={makeData([ALICE], "2026-06-01T14:30:00Z")} />);
-		expect(screen.getByText(/Snapshot/)).toBeInTheDocument();
+		expect(screen.getByText("Snapshot 15:30")).toBeInTheDocument();
+	});
+
+	it("shows the period's 'since' date, pinned to en-GB/Europe-London so it matches on both server and client", () => {
+		const data: LeaderboardData = {
+			periods: {
+				"7d": { since: "2026-05-25T00:00:00Z", leaderboard: [ALICE] },
+				"30d": { since: null, leaderboard: [ALICE] },
+				"90d": { since: null, leaderboard: [ALICE] },
+				all: { since: null, leaderboard: [ALICE] },
+			},
+			generatedAt: "2026-06-01T12:30:00Z",
+		};
+		render(<LeaderboardClient data={data} />);
+		fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
+		expect(screen.getByText("since 25 May")).toBeInTheDocument();
 	});
 
 	it("defaults to the 'Last 30 days' tab", () => {
