@@ -33,7 +33,7 @@ import {
   enabledAmenities,
   type SavedSearchParams,
 } from "@/lib/savedSearches";
-import type { Pub, PubType } from "@/types/pub";
+import type { Pub, PubsListResponse, PubType } from "@/types/pub";
 import SavedSearches from "./components/SavedSearches";
 import styles from "./page.module.css";
 
@@ -63,7 +63,6 @@ function isSortOption(value: string): value is SortOption {
   return SORT_OPTIONS.some((opt) => opt === value);
 }
 
-type PubsApiResponse = { data: Pub[] };
 type ApiErrorResponse = { message?: string; error?: string };
 
 const PAGE_SIZE = 50;
@@ -240,6 +239,9 @@ function PubsContent(): ReactElement {
   const urlLat = searchParams.get("lat") ?? "";
   const urlLng = searchParams.get("lng") ?? "";
   const [pubs, setPubs] = useState<Pub[]>([]);
+  const [pagination, setPagination] = useState<PubsListResponse["pagination"]>(
+    undefined
+  );
   const [page, setPage] = useState(() => {
     const parsed = Number.parseInt(urlPage, 10);
     return Number.isFinite(parsed) && parsed > 0 ? parsed - 1 : 0;
@@ -453,6 +455,7 @@ function PubsContent(): ReactElement {
       const cached = getCachedPubsResponse(cacheKey);
       if (cached) {
         setPubs(cached.data);
+        setPagination(cached.pagination);
         setResponseMs(cached.responseMs);
         setLoading(false);
         return;
@@ -470,10 +473,15 @@ function PubsContent(): ReactElement {
           throw { response: res, data: errorData };
         }
 
-        const data = (await res.json()) as PubsApiResponse;
+        const data = (await res.json()) as PubsListResponse;
         const pubsData = data.data ?? [];
         setPubs(pubsData);
-        setCachedPubsResponse(cacheKey, { data: pubsData, responseMs });
+        setPagination(data.pagination);
+        setCachedPubsResponse(cacheKey, {
+          data: pubsData,
+          responseMs,
+          pagination: data.pagination,
+        });
       } catch (err: unknown) {
         setResponseMs(null);
         if (isHttpErrorObject(err)) {
@@ -525,7 +533,9 @@ function PubsContent(): ReactElement {
     coords,
   ]);
 
-  const hasNextPage = pubs.length === PAGE_SIZE;
+  const hasNextPage = pagination
+    ? pagination.hasNext
+    : pubs.length === PAGE_SIZE;
   const hasPrevPage = page > 0;
 
   function toggleAmenity(key: PubAmenityKey): void {
@@ -975,12 +985,13 @@ function PubsContent(): ReactElement {
 
       {/* Results metadata bar */}
       <div className={styles.resultsMeta}>
-        {/* TODO: show real result count (current page / total) once API returns a total count field */}
-        {/* <span className={styles.resultsCount}>
+        <span className={styles.resultsCount}>
           {loading
             ? "…"
-            : `${filteredPubs.length} / ${filteredPubs.length} pubs`}
-        </span> */}
+            : pagination
+              ? `${filteredPubs.length} / ${pagination.total} pubs`
+              : `${filteredPubs.length} pubs`}
+        </span>
         <div className={styles.resultsRight}>
           {responseMs !== null && (
             <span className={styles.responseTime}>
