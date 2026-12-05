@@ -13,9 +13,11 @@ vi.mock("next/navigation", () => ({
 }));
 
 const fetchPub = vi.fn();
+const fetchPubResult = vi.fn();
 
 vi.mock("./fetchPub", () => ({
   fetchPub: (...args: unknown[]) => fetchPub(...args),
+  fetchPubResult: (...args: unknown[]) => fetchPubResult(...args),
 }));
 
 import PubLayout, { generateMetadata } from "./layout";
@@ -32,11 +34,11 @@ const fullPub = {
 describe("PubLayout", () => {
   beforeEach(() => {
     notFoundMock.mockClear();
-    fetchPub.mockReset();
+    fetchPubResult.mockReset();
   });
 
-  it("calls notFound() when the pub does not exist", async () => {
-    fetchPub.mockResolvedValueOnce(null);
+  it("calls notFound() when the API reports the pub does not exist", async () => {
+    fetchPubResult.mockResolvedValueOnce({ pub: null, notFound: true });
 
     await expect(
       PubLayout({
@@ -48,8 +50,25 @@ describe("PubLayout", () => {
     expect(notFoundMock).toHaveBeenCalled();
   });
 
+  it("renders children (no notFound) when the API request fails", async () => {
+    fetchPubResult.mockResolvedValueOnce({ pub: null, notFound: false });
+
+    const result = await PubLayout({
+      children: <div data-testid="child">child</div>,
+      params: Promise.resolve({ id: "pub-123" }),
+    });
+    const { container } = render(result);
+
+    expect(notFoundMock).not.toHaveBeenCalled();
+    expect(screen.getByTestId("child")).toBeInTheDocument();
+    expect(container.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
+
   it("renders children without JSON-LD when the pub is missing required fields", async () => {
-    fetchPub.mockResolvedValueOnce({ id: "pub-123", name: "The Harp" } as Pub);
+    fetchPubResult.mockResolvedValueOnce({
+      pub: { id: "pub-123", name: "The Harp" } as Pub,
+      notFound: false,
+    });
 
     const result = await PubLayout({
       children: <div data-testid="child">child</div>,
@@ -62,7 +81,7 @@ describe("PubLayout", () => {
   });
 
   it("renders children with JSON-LD when the pub has all required fields", async () => {
-    fetchPub.mockResolvedValueOnce(fullPub);
+    fetchPubResult.mockResolvedValueOnce({ pub: fullPub, notFound: false });
 
     const result = await PubLayout({
       children: <div data-testid="child">child</div>,
