@@ -340,6 +340,68 @@ describe("Pubs page", () => {
 		});
 	});
 
+	describe("pagination", () => {
+		const FULL_PAGE_PUBS = Array.from({ length: 50 }, (_, i) => ({
+			id: String(i + 1),
+			name: `Pub ${i + 1}`,
+			city: "London",
+			address: `${i + 1} Test Street`,
+			country: "GB",
+		}));
+
+		it("disables Next once pagination.hasNext is false, even on a full page of results", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({
+					data: FULL_PAGE_PUBS,
+					pagination: { page: 1, limit: 50, total: 50, pages: 1, hasNext: false, hasPrev: false },
+				}),
+			);
+
+			render(<Pubs />);
+
+			const nextBtn = await screen.findByRole("button", { name: /Next/ });
+			expect(nextBtn).toBeDisabled();
+		});
+
+		it("enables Next when pagination.hasNext is true", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({
+					data: FULL_PAGE_PUBS,
+					pagination: { page: 1, limit: 50, total: 120, pages: 3, hasNext: true, hasPrev: false },
+				}),
+			);
+
+			render(<Pubs />);
+
+			const nextBtn = await screen.findByRole("button", { name: /Next/ });
+			expect(nextBtn).not.toBeDisabled();
+		});
+
+		it("falls back to the page-size heuristic when the response has no pagination field", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({ data: FULL_PAGE_PUBS }),
+			);
+
+			render(<Pubs />);
+
+			const nextBtn = await screen.findByRole("button", { name: /Next/ });
+			expect(nextBtn).not.toBeDisabled();
+		});
+
+		it("shows the result count against the real total from pagination", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({
+					data: SAMPLE_PUBS,
+					pagination: { page: 1, limit: 50, total: 2846, pages: 57, hasNext: true, hasPrev: false },
+				}),
+			);
+
+			render(<Pubs />);
+
+			expect(await screen.findByText("3 / 2846 pubs")).toBeInTheDocument();
+		});
+	});
+
 	describe("Needs attention sort", () => {
 		const LOW_SCORE_PUB = {
 			id: "1",
