@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactElement } from "react";
+import { fetchCities } from "@/lib/fetchCities";
 import { getServerApiUrl } from "@/lib/serverApiUrl";
+import BrowseByCity from "./features/homepage/browse-by-city";
 import HeroCodeBlock from "./features/homepage/hero-code-block";
 import Pricing from "./features/pricing/pricing";
 import styles from "./page.module.css";
@@ -57,7 +59,7 @@ async function fetchSamplePubJson(): Promise<string | null> {
 }
 
 export default async function Home(): Promise<ReactElement> {
-  const samplePubJson = await fetchSamplePubJson();
+  const [samplePubJson, cities] = await Promise.all([fetchSamplePubJson(), fetchCities()]);
 
   return (
     <div className={styles.page}>
@@ -129,6 +131,8 @@ export default async function Home(): Promise<ReactElement> {
           </div>
         </div>
       </section>
+
+      <BrowseByCity cities={cities} />
 
       <section className={styles.pricingSection} aria-label="Pricing">
         <Pricing />
