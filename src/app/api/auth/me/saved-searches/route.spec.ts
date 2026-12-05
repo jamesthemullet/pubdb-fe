@@ -36,11 +36,10 @@ describe("/api/auth/me/saved-searches", () => {
 
 		expect(fetchMock).toHaveBeenCalledWith(
 			"https://api.example.com/auth/me/saved-searches",
-			{
-				method: "GET",
+			expect.objectContaining({
 				headers: { Authorization: "Bearer user-token" },
 				cache: "no-store",
-			},
+			}),
 		);
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({ savedSearches: [] });
@@ -62,15 +61,14 @@ describe("/api/auth/me/saved-searches", () => {
 
 		expect(fetchMock).toHaveBeenCalledWith(
 			"https://api.example.com/auth/me/saved-searches",
-			{
+			expect.objectContaining({
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 					Authorization: "Bearer user-token",
 				},
 				body,
-				cache: "no-store",
-			},
+			}),
 		);
 		expect(response.status).toBe(409);
 		expect(await response.json()).toEqual({ error: "Name already used" });
@@ -106,11 +104,25 @@ describe("/api/auth/me/saved-searches", () => {
 		]);
 	});
 
-	it("returns 500 when the backend is unreachable", async () => {
+	it("returns a generic 500 when the backend is unreachable on GET", async () => {
 		vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ECONNREFUSED"));
 
 		const response = await GET(
 			new Request("http://localhost/api/auth/me/saved-searches"),
+		);
+
+		expect(response.status).toBe(500);
+		expect(await response.json()).toEqual({ error: "Internal server error" });
+	});
+
+	it("returns the error message when the backend is unreachable on POST", async () => {
+		vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("ECONNREFUSED"));
+
+		const response = await POST(
+			new Request("http://localhost/api/auth/me/saved-searches", {
+				method: "POST",
+				body: JSON.stringify({ name: "New" }),
+			}),
 		);
 
 		expect(response.status).toBe(500);

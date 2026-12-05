@@ -1,14 +1,24 @@
-import { forwardAuthedRequest } from "../../../../utils/forwardAuthedRequest";
+import { createApiProxyHandler } from "../../../../utils/proxyHandler";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-async function forward(request: Request, { params }: RouteContext): Promise<Response> {
+export async function PATCH(request: Request, { params }: RouteContext): Promise<Response> {
   const { id } = await params;
-  return forwardAuthedRequest(
-    request,
-    `/auth/me/saved-searches/${encodeURIComponent(id)}`
-  );
+  const handler = createApiProxyHandler(`/auth/me/saved-searches/${encodeURIComponent(id)}`, {
+    forwardAuth: true,
+    includeApiKey: false,
+    method: "PATCH",
+    forwardBody: true,
+  });
+  return handler(request);
 }
 
-export const PATCH = forward;
-export const DELETE = forward;
+export async function DELETE(request: Request, { params }: RouteContext): Promise<Response> {
+  const { id } = await params;
+  const handler = createApiProxyHandler(`/auth/me/saved-searches/${encodeURIComponent(id)}`, {
+    forwardAuth: true,
+    includeApiKey: false,
+    method: "DELETE",
+  });
+  return handler(request);
+}
