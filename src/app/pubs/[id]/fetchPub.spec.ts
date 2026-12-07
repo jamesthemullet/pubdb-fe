@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchPub } from "./fetchPub";
+import { fetchPub, fetchPubResult } from "./fetchPub";
 
 vi.mock("@/lib/serverApiUrl", () => ({
   getServerApiUrl: () => "http://test-api",
   getTestingApiKeyHeader: () => ({ "X-Testing-Api-Key": "test-key" }),
 }));
 
-function mockFetch(response: { ok: boolean; json?: () => Promise<unknown> } | null) {
+function mockFetch(
+  response: { ok: boolean; status?: number; json?: () => Promise<unknown> } | null
+) {
   global.fetch = vi.fn(async () => {
     if (response === null) throw new Error("network error");
     return response as unknown as Response;
@@ -50,5 +52,29 @@ describe("fetchPub", () => {
     mockFetch(null);
 
     expect(await fetchPub("pub-1")).toBeNull();
+  });
+});
+
+describe("fetchPubResult", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("flags notFound when the API responds 404", async () => {
+    mockFetch({ ok: false, status: 404 });
+
+    expect(await fetchPubResult("missing")).toEqual({ pub: null, notFound: true });
+  });
+
+  it("does not flag notFound on a server error", async () => {
+    mockFetch({ ok: false, status: 500 });
+
+    expect(await fetchPubResult("pub-1")).toEqual({ pub: null, notFound: false });
+  });
+
+  it("does not flag notFound on a network error", async () => {
+    mockFetch(null);
+
+    expect(await fetchPubResult("pub-1")).toEqual({ pub: null, notFound: false });
   });
 });

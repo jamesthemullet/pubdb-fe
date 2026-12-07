@@ -368,6 +368,7 @@ export default function PubPage({
     return (
       <div className={styles.page}>
         <Typography>Pub not found</Typography>
+        <Link href="/pubs">Browse pubs</Link>
       </div>
     );
   }
