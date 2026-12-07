@@ -1,9 +1,13 @@
-import type { Pub } from "@/types/pub";
+import type { Pub, PubsPagination } from "@/types/pub";
 
 // Keyed by the full query string sent to /api/pubs. Lets a back-navigation to
 // the /pubs list reuse the results it already fetched instead of calling the
 // API again for filters/page the user just saw.
-type CachedPubsResponse = { data: Pub[]; responseMs: number };
+type CachedPubsResponse = {
+  data: Pub[];
+  responseMs: number;
+  pagination?: PubsPagination;
+};
 
 const PUBS_RESPONSE_CACHE = new Map<string, CachedPubsResponse>();
 const CACHE_TTL_MS = 5 * 60 * 1000;
