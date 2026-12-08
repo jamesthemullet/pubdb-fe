@@ -3,7 +3,12 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useState } from "react";
 import FieldErrorList from "@/app/components/pub-form/FieldErrorList";
-import { PUB_AMENITY_FIELDS, PUB_TYPE_OPTIONS, type PubAmenityKey } from "@/constants/pubFormFields";
+import {
+  nextAmenityValue,
+  PUB_AMENITY_FIELDS,
+  PUB_TYPE_OPTIONS,
+  type PubAmenityKey,
+} from "@/constants/pubFormFields";
 import type { BeerType } from "@/hooks/useBeerTypes";
 import type { CountryOption } from "@/hooks/useCountries";
 import { parsePastedAddress } from "@/lib/parsePastedAddress";
@@ -42,13 +47,6 @@ const AMENITY_FIELDS_NO_INDEPENDENT = PUB_AMENITY_FIELDS.filter(
 );
 
 const AMENITY_HELP_FIELDS = AMENITY_FIELDS_NO_INDEPENDENT.filter((f) => f.description);
-
-// Clicking an amenity card cycles its value: unknown -> yes -> no -> unknown.
-const AMENITY_CYCLE: (boolean | null)[] = [null, true, false];
-
-function nextAmenityValue(current: boolean | null): boolean | null {
-  return AMENITY_CYCLE[(AMENITY_CYCLE.indexOf(current) + 1) % AMENITY_CYCLE.length];
-}
 
 const AMENITY_ICONS: Partial<Record<PubAmenityKey, ReactNode>> = {
   hasFood: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 1v4M5 7v6M9 1c0 0 0 4-2 4s-2 0-2 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /><path d="M10 1v12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>,

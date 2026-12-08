@@ -7,7 +7,13 @@ import AuthGate from "@/app/components/auth-gate/AuthGate";
 import FieldErrorList from "@/app/components/pub-form/FieldErrorList";
 import UnapprovedBanner from "@/app/components/unapproved-banner/UnapprovedBanner";
 import OpeningHoursEditor from "@/app/features/opening-hours/opening-hours-editor";
-import { PUB_AMENITY_FIELDS, PUB_TYPE_OPTIONS, type PubAmenityKey, withAmenityValue } from "@/constants/pubFormFields";
+import {
+  nextAmenityValue,
+  PUB_AMENITY_FIELDS,
+  PUB_TYPE_OPTIONS,
+  type PubAmenityKey,
+  withAmenityValue,
+} from "@/constants/pubFormFields";
 import { useAuth } from "@/hooks/useAuth";
 import { useCountries } from "@/hooks/useCountries";
 import { parsePastedAddress } from "@/lib/parsePastedAddress";
@@ -52,13 +58,6 @@ function parseApiValidationErrors(data: unknown): { formErrors: string[]; fieldE
   const fallback = [...toStringArray(rootPayload.error), ...toStringArray(rootPayload.errors)];
   if (formErrors.length === 0 && fallback.length > 0) formErrors.push(...fallback);
   return { formErrors, fieldErrors };
-}
-
-// Clicking an amenity card cycles its value: unknown -> yes -> no -> unknown.
-const AMENITY_CYCLE: (boolean | null)[] = [null, true, false];
-
-function nextAmenityValue(current: boolean | null): boolean | null {
-  return AMENITY_CYCLE[(AMENITY_CYCLE.indexOf(current) + 1) % AMENITY_CYCLE.length];
 }
 
 // Amenity icon map
