@@ -82,27 +82,6 @@ const AMENITY_ICONS: Partial<Record<PubAmenityKey, ReactNode>> = {
   hasAirConditioning: <SnowflakeIcon />,
 };
 
-// Design labels (override defaults for cleaner display)
-const AMENITY_LABELS: Partial<Record<PubAmenityKey, string>> = {
-  hasFood: "Food",
-  hasSundayRoast: "Sunday roast",
-  hasBeerGarden: "Beer garden",
-  hasCaskAle: "Cask ale",
-  hasCraftBeer: "Craft beer",
-  isCraftBeerPub: "Craft beer pub",
-  isBeerFocused: "Drinks-led (little or no food)",
-  isDogFriendly: "Dog friendly",
-  isFamilyFriendly: "Family friendly",
-  hasLiveSport: "Live sport",
-  hasLiveMusic: "Live music",
-  hasDj: "DJs",
-  hasPoolTable: "Pool Table",
-  hasDartsBoard: "Darts Board",
-  hasStepFreeAccess: "Step Free Access",
-  hasAccessibleToilet: "Accessible Toilet",
-  hasAirConditioning: "Air Conditioning",
-};
-
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 function AddPubPageContent(){
@@ -556,7 +535,7 @@ function AddPubPageContent(){
           <div className={styles.amenitiesGrid}>
             {amenityFields.map((field) => {
               const value = amenities[field.key] ?? null;
-              const label = AMENITY_LABELS[field.key] ?? field.label;
+              const label = field.label;
               const icon = AMENITY_ICONS[field.key];
               const stateLabel = value === true ? "Yes" : value === false ? "No" : "Not set";
               return (

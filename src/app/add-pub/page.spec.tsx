@@ -73,16 +73,6 @@ function submitCurrentForm() {
   fireEvent.submit(form);
 }
 
-// Labels as displayed in the component (overrides PUB_AMENITY_FIELDS labels where different)
-const DISPLAY_LABELS: Record<string, string> = {
-  hasFood: "Food",
-  hasStepFreeAccess: "Step Free Access",
-  hasAccessibleToilet: "Accessible Toilet",
-  hasPoolTable: "Pool Table",
-  hasDartsBoard: "Darts Board",
-  hasAirConditioning: "Air Conditioning",
-};
-
 function fillRequiredInputs() {
   fireEvent.change(screen.getByLabelText(/Pub name/i), {
     target: { value: "The Harp" },
@@ -516,8 +506,8 @@ describe("AddPubPage", () => {
 
     const amenityFields = PUB_AMENITY_FIELDS.filter((f) => f.key !== "isIndependent");
     const [noAmenity, unsetAmenity, ...yesAmenities] = amenityFields;
-    const amenityButton = (key: string, label: string, state: string) =>
-      screen.getByRole("button", { name: `${DISPLAY_LABELS[key] ?? label}: ${state}. Click to change.` });
+    const amenityButton = (_key: string, label: string, state: string) =>
+      screen.getByRole("button", { name: `${label}: ${state}. Click to change.` });
 
     for (const amenity of yesAmenities) {
       fireEvent.click(amenityButton(amenity.key, amenity.label, "Not set"));
