@@ -126,6 +126,15 @@ export default async function CityPubsPage({
         ))}
       </div>
 
+      {total > pubs.length && (
+        <Link
+          href={`/pubs?search=${encodeURIComponent(city)}`}
+          className={styles.browseAllLink}
+        >
+          Browse all {total} {pubWord} in {city}
+        </Link>
+      )}
+
       <HelpImprovePanel city={city} pubs={pubs} />
       <ApiPanel city={city} pubs={pubs} total={total} pageSize={PAGE_SIZE} />
     </div>

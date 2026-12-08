@@ -70,3 +70,14 @@
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
+
+.browseAllLink {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.browseAllLink:hover {
+  text-decoration: underline;
+}
