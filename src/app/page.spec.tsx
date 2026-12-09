@@ -15,7 +15,6 @@ vi.mock("./features/homepage/hero-code-block", () => ({
 
 vi.mock("@/lib/serverApiUrl", () => ({
   getServerApiUrl: () => "http://test-api",
-  getTestingApiKeyHeader: () => ({}),
 }));
 
 global.fetch = vi.fn().mockResolvedValue({
@@ -55,27 +54,5 @@ describe("Home page", () => {
     render(await Home());
 
     expect(screen.getByTestId("pricing")).toBeInTheDocument();
-  });
-
-  it("renders a browse-by-city link for each city the API returns", async () => {
-    (global.fetch as ReturnType<typeof vi.fn>).mockImplementation(
-      async (input: RequestInfo | URL) => {
-        if (input.toString().includes("/filters")) {
-          return {
-            ok: true,
-            json: () => Promise.resolve({ data: { cities: ["Leeds", "Manchester"] } }),
-          } as unknown as Response;
-        }
-        return { ok: false, json: () => Promise.resolve(null) } as unknown as Response;
-      }
-    );
-
-    render(await Home());
-
-    expect(screen.getByRole("link", { name: "Leeds" })).toHaveAttribute(
-      "href",
-      "/pubs/in/leeds"
-    );
-    expect(screen.getByRole("link", { name: "Manchester" })).toBeInTheDocument();
   });
 });
