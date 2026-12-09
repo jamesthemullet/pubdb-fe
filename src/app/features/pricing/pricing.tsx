@@ -6,6 +6,8 @@ import Button from "@/app/components/button/button";
 import Typography from "@/app/components/typography/typography";
 import { useAuth } from "@/hooks/useAuth";
 import { getApiError } from "@/lib/errors";
+import type { Tier } from "@/types/tier";
+import { TIERS } from "@/types/tier";
 import styles from "./pricing.module.css";
 
 type ProrationItem = {
@@ -112,10 +114,20 @@ function firstNumber(
   return undefined;
 }
 
-const pricingTiers = [
+type PricingTier = {
+  index: number;
+  name: Tier;
+  price: string;
+  priceSuffix: string;
+  priceId: string | null;
+  popular: boolean;
+  features: string[];
+};
+
+const pricingTiers: PricingTier[] = [
   {
     index: 0,
-    name: "HOBBY",
+    name: TIERS.HOBBY,
     price: "£0",
     priceSuffix: "/forever",
     priceId: null,
@@ -129,7 +141,7 @@ const pricingTiers = [
   },
   {
     index: 1,
-    name: "DEVELOPER",
+    name: TIERS.DEVELOPER,
     price: "£9.99",
     priceSuffix: "/month",
     priceId: "price_1U0cOt12KkBkgivvQG9NdyqH",
@@ -370,7 +382,7 @@ const Pricing = (): React.JSX.Element => {
       window.location.href = "/";
       return;
     }
-    if (tier.name === "HOBBY") {
+    if (tier.name === TIERS.HOBBY) {
       if (!user) {
         setError("Please log in to manage subscriptions");
         window.location.href = "/register";
@@ -388,7 +400,7 @@ const Pricing = (): React.JSX.Element => {
           throw new Error(getApiError(errorData, "Failed to subscribe to Hobby tier"));
         }
         const data = (await response.json()) as { apiKey?: ApiKey };
-        setUserTier("HOBBY");
+        setUserTier(TIERS.HOBBY);
         setUpgradeModal({
           priceId: "",
           upcoming: null,
@@ -618,7 +630,7 @@ const Pricing = (): React.JSX.Element => {
                   {tier.priceSuffix}
                 </span>
               </div>
-              {tier.name === "DEVELOPER" && (
+              {tier.name === TIERS.DEVELOPER && (
                 <p className={styles.tierPromo}>
                   or free in 2026 if you contribute 100+ times/month
                 </p>
