@@ -18,6 +18,7 @@ import type { BeerGarden, OpeningHoursMap, Pub, PubHistoryEntry } from "@/types/
 import addPubStyles from "../../add-pub/page.module.css";
 import CompletenessCard from "./components/CompletenessCard";
 import EditButton from "./components/EditButton";
+import MorePubsInCity from "./components/MorePubsInCity";
 import NearbyPubs from "./components/NearbyPubs";
 import PubDisplayView from "./components/PubDisplayView";
 import PubEditView from "./components/PubEditView";
@@ -730,6 +731,7 @@ export default function PubPage({
       </div>
 
       <NearbyPubs pub={pub} />
+      <MorePubsInCity city={pub.city} />
     </div>
   );
 }
