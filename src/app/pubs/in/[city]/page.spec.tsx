@@ -131,6 +131,35 @@ describe("CityPubsPage", () => {
     expect(screen.getByText(/1 pub in Leeds/)).toBeInTheDocument();
   });
 
+  it("shows a 'browse all' link to /pubs when there are more pubs than fit on the page", async () => {
+    mockFetchResponses({
+      cities: ["Leeds"],
+      pubs: [{ id: "pub-1", name: "The Angel", city: "Leeds" }],
+      total: 120,
+    });
+
+    render(await CityPubsPage({ params: leedsParams }));
+
+    const browseAllLink = screen.getByRole("link", {
+      name: "Browse all 120 pubs in Leeds",
+    });
+    expect(browseAllLink).toHaveAttribute("href", "/pubs?search=Leeds");
+  });
+
+  it("does not show a 'browse all' link when every pub already fits on the page", async () => {
+    mockFetchResponses({
+      cities: ["Leeds"],
+      pubs: [{ id: "pub-1", name: "The Angel", city: "Leeds" }],
+      total: 1,
+    });
+
+    render(await CityPubsPage({ params: leedsParams }));
+
+    expect(
+      screen.queryByRole("link", { name: /browse all/i })
+    ).not.toBeInTheDocument();
+  });
+
   it("calls notFound() for a slug that matches no known city", async () => {
     mockFetchResponses({ cities: ["Leeds"], pubs: [], total: 0 });
 

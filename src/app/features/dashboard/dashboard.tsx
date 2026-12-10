@@ -8,6 +8,7 @@ import UnapprovedBanner from "@/app/components/unapproved-banner/UnapprovedBanne
 import { useAuth } from "@/hooks/useAuth";
 import { useContributions } from "@/hooks/useContributions";
 import { getErrorMessage, getResponseMessage, isHttpErrorObject } from "@/lib/errors";
+import { TIERS } from "@/types/tier";
 import styles from "./dashboard.module.css";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -568,7 +569,7 @@ const Dashboard = (): React.JSX.Element | null => {
     !!keyLimit && (dashboardData?.apiKeys.length ?? 0) >= keyLimit;
   const showNudge =
     !!subscription &&
-    accountTier === "HOBBY" &&
+    accountTier === TIERS.HOBBY &&
     totalUsedPct >= 75 &&
     !nudgeDismissed;
 
@@ -967,7 +968,7 @@ const Dashboard = (): React.JSX.Element | null => {
                       <div className={styles.keyRight}>
                         <span
                           className={`${styles.tierBadge} ${
-                            key.tier === "HOBBY"
+                            key.tier === TIERS.HOBBY
                               ? styles.tierHobby
                               : styles.tierDev
                           }`}
@@ -992,7 +993,7 @@ const Dashboard = (): React.JSX.Element | null => {
                           </button>
                           {isMenuOpen && key.keyStatus === "ACTIVE" && (
                             <div className={styles.menuDropdown}>
-                              {key.tier !== "HOBBY" && (
+                              {key.tier !== TIERS.HOBBY && (
                                 <button
                                   type="button"
                                   className={styles.menuItem}
@@ -1021,7 +1022,7 @@ const Dashboard = (): React.JSX.Element | null => {
                                   ? "Revoking…"
                                   : "Revoke key"}
                               </button>
-                              {key.tier !== "HOBBY" && (
+                              {key.tier !== TIERS.HOBBY && (
                                 <button
                                   type="button"
                                   className={styles.menuItemDanger}
