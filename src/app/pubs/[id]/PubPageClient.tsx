@@ -24,8 +24,11 @@ import PubDisplayView from "./components/PubDisplayView";
 import PubEditView from "./components/PubEditView";
 import styles from "./page.module.css";
 
-type PubTab = "overview" | "beers" | "hours" | "garden" | "history";
-type CodeTab = "curl" | "node" | "python";
+const PUB_TABS = ["overview", "beers", "hours", "garden", "history"] as const;
+type PubTab = (typeof PUB_TABS)[number];
+
+const CODE_TABS = ["curl", "node", "python"] as const;
+type CodeTab = (typeof CODE_TABS)[number];
 
 function pubInitials(name: string): string {
   return name
@@ -584,21 +587,20 @@ export default function PubPage({
               role="tablist"
               aria-label="Pub information"
               onKeyDown={(e) => {
-                const TABS = ["overview", "beers", "hours", "garden", "history"] as PubTab[];
-                const idx = TABS.indexOf(activeTab);
+                const idx = PUB_TABS.indexOf(activeTab);
                 let next = -1;
-                if (e.key === "ArrowRight") next = (idx + 1) % TABS.length;
-                else if (e.key === "ArrowLeft") next = (idx - 1 + TABS.length) % TABS.length;
+                if (e.key === "ArrowRight") next = (idx + 1) % PUB_TABS.length;
+                else if (e.key === "ArrowLeft") next = (idx - 1 + PUB_TABS.length) % PUB_TABS.length;
                 else if (e.key === "Home") next = 0;
-                else if (e.key === "End") next = TABS.length - 1;
+                else if (e.key === "End") next = PUB_TABS.length - 1;
                 if (next !== -1) {
                   e.preventDefault();
-                  setActiveTab(TABS[next]);
-                  document.getElementById(`tab-${TABS[next]}`)?.focus();
+                  setActiveTab(PUB_TABS[next]);
+                  document.getElementById(`tab-${PUB_TABS[next]}`)?.focus();
                 }
               }}
             >
-              {(["overview", "beers", "hours", "garden", "history"] as PubTab[]).map((tab) => (
+              {PUB_TABS.map((tab) => (
                 <button
                   key={tab}
                   id={`tab-${tab}`}
@@ -650,21 +652,20 @@ export default function PubPage({
                 role="tablist"
                 aria-label="Code language"
                 onKeyDown={(e) => {
-                  const TABS = ["curl", "node", "python"] as CodeTab[];
-                  const idx = TABS.indexOf(codeTab);
+                  const idx = CODE_TABS.indexOf(codeTab);
                   let next = -1;
-                  if (e.key === "ArrowRight") next = (idx + 1) % TABS.length;
-                  else if (e.key === "ArrowLeft") next = (idx - 1 + TABS.length) % TABS.length;
+                  if (e.key === "ArrowRight") next = (idx + 1) % CODE_TABS.length;
+                  else if (e.key === "ArrowLeft") next = (idx - 1 + CODE_TABS.length) % CODE_TABS.length;
                   else if (e.key === "Home") next = 0;
-                  else if (e.key === "End") next = TABS.length - 1;
+                  else if (e.key === "End") next = CODE_TABS.length - 1;
                   if (next !== -1) {
                     e.preventDefault();
-                    setCodeTab(TABS[next]);
-                    document.getElementById(`pub-code-tab-${TABS[next]}`)?.focus();
+                    setCodeTab(CODE_TABS[next]);
+                    document.getElementById(`pub-code-tab-${CODE_TABS[next]}`)?.focus();
                   }
                 }}
               >
-                {(["curl", "node", "python"] as CodeTab[]).map((t) => (
+                {CODE_TABS.map((t) => (
                   <button
                     key={t}
                     type="button"
