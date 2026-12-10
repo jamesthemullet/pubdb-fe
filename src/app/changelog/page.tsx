@@ -1,16 +1,14 @@
 import { normalizeChangelog } from "@/lib/normalizeChangelog";
-import { getServerApiUrl, getTestingApiKeyHeader } from "@/lib/serverApiUrl";
+import { getServerApiUrl } from "@/lib/serverApiUrl";
 import ChangelogClient from "./ChangelogClient";
 
 export default async function ChangelogPage(){
   const apiUrl = getServerApiUrl();
-  const headers = getTestingApiKeyHeader();
 
   let payload: unknown = null;
   try {
     const res = await fetch(`${apiUrl}/api/v1/changelog`, {
       next: { revalidate: 300 },
-      headers,
     });
     if (res.ok) {
       payload = await res.json();
