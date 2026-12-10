@@ -88,8 +88,8 @@ reason.
 - [ ] `ItemList` JSON-LD on city pages, alongside the existing per-pub `pubJsonLd`.
 - [x] Add the city pages — and individual pub pages — to `sitemap.ts`, generated from the
   city-list endpoint. Split into a sitemap index if it passes Next's per-file limit.
-- [ ] Internal links: "More pubs in {city}" on the pub detail page, and a "Browse by city" section
-  on the homepage, so crawlers and visitors can reach the new pages.
+- [x] Internal links: "More pubs in {city}" on the pub detail page, so crawlers and visitors can
+  reach the new pages. (A homepage "Browse by city" section was tried and dropped.)
 
 ### 6. Admin user dashboard — *Internal tooling*
 An admin-only `/admin` area that shows who has signed up and how they use the API: who never made

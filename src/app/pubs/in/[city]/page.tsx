@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
 import { buildCityPageMetadata } from "@/lib/cityPageMetadata";
 import { findCityBySlug } from "@/lib/citySlug";
+import { fetchCities } from "@/lib/fetchCities";
 import { getServerApiUrl, getTestingApiKeyHeader } from "@/lib/serverApiUrl";
 import type { Pub } from "@/types/pub";
 import ApiPanel from "./components/ApiPanel";
@@ -15,28 +16,6 @@ const PAGE_SIZE = 50;
 function pubLocation(pub: Pub): string {
   const area = pub.area || pub.borough || null;
   return area ? `${pub.city} · ${area}` : pub.city;
-}
-
-async function fetchCities(): Promise<string[]> {
-  try {
-    const apiUrl = getServerApiUrl();
-    const headers = getTestingApiKeyHeader();
-    const res = await fetch(`${apiUrl}/api/v1/filters`, {
-      headers,
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return [];
-    const raw: unknown = await res.json().catch(() => null);
-    const cities =
-      raw && typeof raw === "object" && "data" in raw
-        ? (raw as { data?: { cities?: unknown } }).data?.cities
-        : undefined;
-    return Array.isArray(cities)
-      ? cities.filter((c): c is string => typeof c === "string")
-      : [];
-  } catch {
-    return [];
-  }
 }
 
 async function fetchPubsForCity(
@@ -146,6 +125,15 @@ export default async function CityPubsPage({
           </Link>
         ))}
       </div>
+
+      {total > pubs.length && (
+        <Link
+          href={`/pubs?search=${encodeURIComponent(city)}`}
+          className={styles.browseAllLink}
+        >
+          Browse all {total} {pubWord} in {city}
+        </Link>
+      )}
 
       <HelpImprovePanel city={city} pubs={pubs} />
       <ApiPanel city={city} pubs={pubs} total={total} pageSize={PAGE_SIZE} />

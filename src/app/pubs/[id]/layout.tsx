@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { buildPubJsonLd, type PubForJsonLd } from "@/lib/pubJsonLd";
-import { fetchPub } from "./fetchPub";
+import { fetchPub, fetchPubResult } from "./fetchPub";
 
 const SITE_URL = "https://www.thepubdb.com";
 
@@ -71,7 +72,11 @@ export default async function PubLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const pub = await fetchPub(id);
+  const { pub, notFound: pubNotFound } = await fetchPubResult(id);
+  // Only 404 when the API confirms the pub doesn't exist. On network/server errors
+  // fall through and let the client component fetch and handle the state.
+  if (pubNotFound) notFound();
+
   const hasRequiredFields = pub?.name && pub.address && pub.city && pub.postcode && pub.country;
 
   if (!hasRequiredFields) return <>{children}</>;
