@@ -5,6 +5,7 @@ import AuthGate from "@/app/components/auth-gate/AuthGate";
 import Pricing from "@/app/features/pricing/pricing";
 import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage, getResponseMessage } from "@/lib/errors";
+import { TIERS } from "@/types/tier";
 import styles from "./page.module.css";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -338,7 +339,7 @@ export default function BillingPage(){
 
   const currencyLabel = billingData?.plan.currency?.toUpperCase() ?? "GBP";
   const acctId = billingData?.stripeCustomerId ?? null;
-  const isHobby = billingData?.plan.tier?.toUpperCase() === "HOBBY";
+  const isHobby = billingData?.plan.tier?.toUpperCase() === TIERS.HOBBY;
 
   if (!user) {
     return <AuthGate context="Billing" headingLevel={1} />;
