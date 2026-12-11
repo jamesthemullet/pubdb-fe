@@ -19,5 +19,12 @@
       "groupSlug": "all-minor-patch",
       "minimumReleaseAge": "3 days"
     }
-  ]
+  ],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true
+  },
+  "vulnerabilityAlerts": {
+    "automerge": true
+  }
 }
