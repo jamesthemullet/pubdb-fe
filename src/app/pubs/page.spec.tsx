@@ -282,6 +282,60 @@ describe("Pubs page", () => {
 		});
 	});
 
+	describe("amenities/type URL param validation", () => {
+		it("ignores an unknown ?type= value instead of sending it to the API", async () => {
+			mockSearchParams.set("type", "SPACESHIP");
+			const fetchMock = vi
+				.spyOn(globalThis, "fetch")
+				.mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
+
+			render(<Pubs />);
+
+			await screen.findByText("The Harp");
+
+			expect(screen.getByLabelText("Filter by type")).toHaveValue("");
+			const pubsCall = fetchMock.mock.calls.find((call) =>
+				(call[0] as string).includes("/api/pubs?"),
+			);
+			expect(pubsCall).toBeDefined();
+			const url = new URL(pubsCall?.[0] as string, "http://localhost");
+			expect(url.searchParams.get("type")).toBeNull();
+		});
+
+		it("keeps a known ?type= value", async () => {
+			mockSearchParams.set("type", "BAR");
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
+
+			render(<Pubs />);
+
+			await screen.findByText("The Harp");
+
+			expect(screen.getByLabelText("Filter by type")).toHaveValue("BAR");
+		});
+
+		it("drops an unknown key from ?amenities= instead of sending it to the API", async () => {
+			mockSearchParams.set("amenities", "hasJukebox,hasFood");
+			const fetchMock = vi
+				.spyOn(globalThis, "fetch")
+				.mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
+
+			render(<Pubs />);
+
+			await screen.findByText("The Harp");
+
+			expect(
+				screen.getByRole("button", { name: "Food available" }),
+			).toHaveAttribute("aria-pressed", "true");
+			const pubsCall = fetchMock.mock.calls.find((call) =>
+				(call[0] as string).includes("/api/pubs?"),
+			);
+			expect(pubsCall).toBeDefined();
+			const url = new URL(pubsCall?.[0] as string, "http://localhost");
+			expect(url.searchParams.has("amenities[hasJukebox]")).toBe(false);
+			expect(url.searchParams.get("amenities[hasFood]")).toBe("true");
+		});
+	});
+
 	describe("edit status filter", () => {
 		it("hides the Show filter when the user is logged out", async () => {
 			vi.spyOn(globalThis, "fetch").mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
@@ -337,6 +391,68 @@ describe("Pubs page", () => {
 			fireEvent.click(editedBtn);
 
 			expect(await screen.findByText(/Error loading pubs/)).toBeInTheDocument();
+		});
+	});
+
+	describe("pagination", () => {
+		const FULL_PAGE_PUBS = Array.from({ length: 50 }, (_, i) => ({
+			id: String(i + 1),
+			name: `Pub ${i + 1}`,
+			city: "London",
+			address: `${i + 1} Test Street`,
+			country: "GB",
+		}));
+
+		it("disables Next once pagination.hasNext is false, even on a full page of results", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({
+					data: FULL_PAGE_PUBS,
+					pagination: { page: 1, limit: 50, total: 50, pages: 1, hasNext: false, hasPrev: false },
+				}),
+			);
+
+			render(<Pubs />);
+
+			const nextBtn = await screen.findByRole("button", { name: /Next/ });
+			expect(nextBtn).toBeDisabled();
+		});
+
+		it("enables Next when pagination.hasNext is true", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({
+					data: FULL_PAGE_PUBS,
+					pagination: { page: 1, limit: 50, total: 120, pages: 3, hasNext: true, hasPrev: false },
+				}),
+			);
+
+			render(<Pubs />);
+
+			const nextBtn = await screen.findByRole("button", { name: /Next/ });
+			expect(nextBtn).not.toBeDisabled();
+		});
+
+		it("falls back to the page-size heuristic when the response has no pagination field", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({ data: FULL_PAGE_PUBS }),
+			);
+
+			render(<Pubs />);
+
+			const nextBtn = await screen.findByRole("button", { name: /Next/ });
+			expect(nextBtn).not.toBeDisabled();
+		});
+
+		it("shows the result count against the real total from pagination", async () => {
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+				jsonResponse({
+					data: SAMPLE_PUBS,
+					pagination: { page: 1, limit: 50, total: 2846, pages: 57, hasNext: true, hasPrev: false },
+				}),
+			);
+
+			render(<Pubs />);
+
+			expect(await screen.findByText("3 / 2846 pubs")).toBeInTheDocument();
 		});
 	});
 

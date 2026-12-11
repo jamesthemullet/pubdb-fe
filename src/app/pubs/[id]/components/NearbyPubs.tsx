@@ -3,14 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getNearbyPubs, type NearbyPub } from "@/lib/nearbyPubs";
-import type { Pub } from "@/types/pub";
+import type { Pub, PubsListResponse } from "@/types/pub";
 import styles from "./NearbyPubs.module.css";
 
 type Props = {
   pub: Pub;
 };
-
-type PubsApiResponse = { data: Pub[] };
 
 export default function NearbyPubs({ pub }: Props): React.JSX.Element | null {
   const [nearby, setNearby] = useState<NearbyPub[]>([]);
@@ -32,7 +30,7 @@ export default function NearbyPubs({ pub }: Props): React.JSX.Element | null {
         });
         const res = await fetch(`/api/pubs?${params}`);
         if (!res.ok) return;
-        const data = (await res.json()) as PubsApiResponse;
+        const data = (await res.json()) as PubsListResponse;
         if (!ignore) setNearby(getNearbyPubs(pub, data.data ?? [], 5));
       } catch {
         if (!ignore) setNearby([]);
