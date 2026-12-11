@@ -1,0 +1,95 @@
+// Minimal stub HTTP server standing in for pub-api during e2e tests.
+//
+// Server components (e.g. src/app/leaderboard/page.tsx) call `fetch()`
+// directly against `getServerApiUrl()` during SSR, on the Next.js server
+// process itself — Playwright's `page.route()` only intercepts requests
+// made by the browser, so it can't mock these. Pointing the Next webServer's
+// `API_URL` env var at this stub instead lets SSR-fetching pages be tested
+// end to end with canned data.
+//
+// Plain CommonJS with no dependencies so it can run directly via `node`,
+// started as its own Playwright `webServer` entry (see playwright.config.ts).
+const http = require("node:http");
+
+const PORT = process.env.MOCK_API_PORT ? Number(process.env.MOCK_API_PORT) : 4010;
+
+const LEADERBOARD_PERIOD = {
+  since: "2026-01-01T00:00:00.000Z",
+  leaderboard: [
+    {
+      rank: 1,
+      userId: "mock-1",
+      displayName: "Alice Mock",
+      username: "alicemock",
+      totalAdded: 42,
+      totalEdits: 8,
+      totalContributions: 50,
+      streak: 3,
+      badges: [],
+      nextBadges: [],
+      rankChange: 1,
+      previousRank: 2,
+      previousTotalContributions: 40,
+    },
+    {
+      rank: 2,
+      userId: "mock-2",
+      displayName: "Bob Mock",
+      username: "bobmock",
+      totalAdded: 20,
+      totalEdits: 15,
+      totalContributions: 35,
+      streak: 0,
+      badges: [],
+      nextBadges: [],
+      rankChange: -1,
+      previousRank: 1,
+      previousTotalContributions: 45,
+    },
+    {
+      rank: 3,
+      userId: "mock-3",
+      displayName: "Carol Mock",
+      username: "carolmock",
+      totalAdded: 10,
+      totalEdits: 5,
+      totalContributions: 15,
+      streak: 1,
+      badges: [],
+      nextBadges: [],
+      rankChange: 0,
+      previousRank: 3,
+      previousTotalContributions: 15,
+    },
+  ],
+};
+
+const ROUTES = {
+  "/api/v1/contributors/leaderboard": {
+    data: {
+      generatedAt: "2026-01-01T12:00:00.000Z",
+      periods: {
+        "7d": LEADERBOARD_PERIOD,
+        "30d": LEADERBOARD_PERIOD,
+        "90d": LEADERBOARD_PERIOD,
+        all: LEADERBOARD_PERIOD,
+      },
+    },
+  },
+};
+
+const server = http.createServer((req, res) => {
+  const body = req.url ? ROUTES[req.url] : undefined;
+  if (!body) {
+    res.writeHead(404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "not found" }));
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(body));
+});
+
+server.listen(PORT, () => {
+  // biome-ignore lint/suspicious/noConsole: startup confirmation for a test-only server
+  console.log(`mock-api-server listening on :${PORT}`);
+});

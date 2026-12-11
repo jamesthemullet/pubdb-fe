@@ -17,10 +17,22 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: "yarn dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "node e2e/fixtures/mock-api-server.js",
+      url: "http://localhost:4010/api/v1/contributors/leaderboard",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      // NOTE: with reuseExistingServer (default outside CI), a dev server
+      // already running on :3000 from before this config change won't have
+      // API_URL set — restart it so SSR-fetching pages pick up the mock API.
+      command: "yarn dev",
+      url: "http://localhost:3000",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: { API_URL: "http://localhost:4010" },
+    },
+  ],
 });
