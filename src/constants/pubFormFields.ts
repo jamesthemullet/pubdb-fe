@@ -122,3 +122,10 @@ export function withAmenityValue<T extends AmenityValues>(
 
   return next;
 }
+
+// Clicking an amenity card cycles its value: unknown -> yes -> no -> unknown.
+const AMENITY_CYCLE: (boolean | null)[] = [null, true, false];
+
+export function nextAmenityValue(current: boolean | null): boolean | null {
+  return AMENITY_CYCLE[(AMENITY_CYCLE.indexOf(current) + 1) % AMENITY_CYCLE.length];
+}
