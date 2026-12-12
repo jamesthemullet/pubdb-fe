@@ -81,6 +81,7 @@ const AMENITY_ICONS: Partial<Record<PubAmenityKey, ReactNode>> = {
   hasAirConditioning: <SnowflakeIcon />,
   hasRealFire: <FlameIcon />,
   hasCarPark: <CarParkIcon />,
+  hasFunctionRoom: <FunctionRoomIcon />,
 };
 
 // Design labels (override defaults for cleaner display)
@@ -104,6 +105,7 @@ const AMENITY_LABELS: Partial<Record<PubAmenityKey, string>> = {
   hasAirConditioning: "Air Conditioning",
   hasRealFire: "Real fire",
   hasCarPark: "Car park",
+  hasFunctionRoom: "Function room hire",
 };
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -711,6 +713,9 @@ function FlameIcon() {
 }
 function CarParkIcon() {
   return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.2" /><path d="M5.5 10.5v-7h2.25a2 2 0 010 4H5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+function FunctionRoomIcon() {
+  return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 12.5V5l5-3.5L12 5v7.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M5.5 12.5V8.5h3v4M1 12.5h12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 function SnowflakeIcon() {
   return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M2.5 3.5l9 7M2.5 10.5l9-7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>;

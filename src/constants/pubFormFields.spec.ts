@@ -28,6 +28,7 @@ describe("PUB_AMENITY_FIELDS", () => {
       { key: "hasAirConditioning", label: "Air conditioning" },
       { key: "hasRealFire", label: "Real fire" },
       { key: "hasCarPark", label: "Car park" },
+      { key: "hasFunctionRoom", label: "Function room hire" },
     ]);
   });
 
