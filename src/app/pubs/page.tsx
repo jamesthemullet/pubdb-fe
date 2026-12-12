@@ -118,9 +118,6 @@ const PubRow = memo(function PubRow({
           <span className={styles.pubDistance}>{pub.distance.toFixed(1)} km</span>
         </td>
       )}
-      {/* <td className={styles.tdAmenities}>
-        <AmenityIconCell pub={pub} />
-      </td> */}
       <td className={styles.tdArrow}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path
@@ -1075,8 +1072,6 @@ function PubsContent(): ReactElement {
                 {coords && (
                   <th className={styles.thDistance} scope="col">DISTANCE</th>
                 )}
-                {/* TODO: improve amenity display (icons unclear, title tooltip unreliable) before re-enabling */}
-                {/* <th className={styles.thAmenities}>AMENITIES</th> */}
                 <th className={styles.thArrow} scope="col">
                   <span className={styles.srOnly}>View</span>
                 </th>
