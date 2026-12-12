@@ -649,6 +649,10 @@
   margin-bottom: 0.625rem;
 }
 
+.contributionsSectionTitleSpaced {
+  margin-top: 1rem;
+}
+
 .contributionsPromo {
   font-size: 0.75rem;
   color: #1e40af;

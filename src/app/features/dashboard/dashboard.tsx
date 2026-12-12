@@ -1147,8 +1147,7 @@ const Dashboard = (): React.JSX.Element | null => {
                 {contributions.editsByPub.length > 0 && (
                   <div className={styles.editsSection}>
                     <p
-                      className={styles.contributionsSectionTitle}
-                      style={{ marginTop: "1rem" }}
+                      className={`${styles.contributionsSectionTitle} ${styles.contributionsSectionTitleSpaced}`}
                     >
                       Recent edits
                     </p>
