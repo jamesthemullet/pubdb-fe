@@ -50,18 +50,21 @@ frontend today.
 - [ ] Once available: a "save" button on pub cards/detail pages wired to it.
 - [ ] A "my saved pubs" page.
 
-### 5. City & amenity landing pages — *Data quality, Developer sign-ups, SEO*
-Server-rendered, indexable pages such as `/pubs/in/manchester` and
-`/pubs/in/manchester/dog-friendly`, built entirely from existing pub data. These target the
-searches people actually make ("dog-friendly pubs in Leeds", "craft beer pubs in Bristol") and
-grow automatically as the database grows — content that needs no writing. Today `/pubs` is a
-client component that fetches in the browser, so none of its results are indexable, and
-individual pub pages aren't in `sitemap.ts` either.
+### 5. City landing pages — *Data quality, Developer sign-ups, SEO*
+Server-rendered, indexable pages such as `/pubs/in/manchester`, built entirely from existing pub
+data, so anyone can see every pub in a city. They grow automatically as the database grows —
+content that needs no writing. Today `/pubs` is a client component that fetches in the browser,
+so none of its results are indexable, and individual pub pages aren't in `sitemap.ts` either.
 
-The visitors these pages attract are mostly pub-goers, who won't buy the API. So every city and
-amenity page has two other jobs: **get visitors to improve the data** (fill in missing details,
-add missing pubs), and **show developers the API behind the page** (the exact request that
-returns this list, with a sign-up link).
+The visitors these pages attract are mostly pub-goers, who won't buy the API. So every city page
+has two other jobs: **get visitors to improve the data** (fill in missing details, add missing
+pubs), and **show developers the API behind the page** (the exact request that returns this
+list, with a sign-up link).
+
+**Not doing: city + amenity pages** (`/pubs/in/leeds/dog-friendly`). They'd compete with the
+apps customers build on the API: "dog-friendly pubs in Leeds" is exactly the kind of
+product a paying developer would make. Decided 2 December 2026; PR #502 was closed for this
+reason.
 
 - [x] **Depends on `pubdbapi` — verify first:** the pubs endpoint can filter by `city` (amenity
   filters via `amenities[key]=true` already exist), and there's a way to list cities with pub
@@ -82,16 +85,11 @@ returns this list, with a sign-up link).
   (`GET /pubs?city=Leeds`), a trimmed sample JSON response built from the pubs already on the
   page, a copy button (reuse the docs `CopyButton`), and links to `/docs`, pricing and
   `/register`. Include the pure request-builder helper and its tests in this step.
-- [ ] `/pubs/in/[city]/[amenity]` page reusing the city page's components, filtered by one amenity.
-  Only render (and only link to) combinations with at least ~3 pubs, to avoid thin pages. Reuse
-  both panels: the API panel shows the amenity filter in its request
-  (`GET /pubs?city=Leeds&amenities[isDogFriendly]=true`), and the help panel prompts visitors to
-  confirm this amenity on pubs where it's still unknown.
-- [ ] `ItemList` JSON-LD on both page types, alongside the existing per-pub `pubJsonLd`.
-- [ ] Add the city/amenity pages — and individual pub pages — to `sitemap.ts`, generated from the
+- [x] `ItemList` JSON-LD on city pages, alongside the existing per-pub `pubJsonLd`.
+- [x] Add the city pages — and individual pub pages — to `sitemap.ts`, generated from the
   city-list endpoint. Split into a sitemap index if it passes Next's per-file limit.
-- [ ] Internal links: "More pubs in {city}" on the pub detail page, and a "Browse by city" section
-  on the homepage, so crawlers and visitors can reach the new pages.
+- [x] Internal links: "More pubs in {city}" on the pub detail page, so crawlers and visitors can
+  reach the new pages. (A homepage "Browse by city" section was tried and dropped.)
 
 ### 6. Admin user dashboard — *Internal tooling*
 An admin-only `/admin` area that shows who has signed up and how they use the API: who never made

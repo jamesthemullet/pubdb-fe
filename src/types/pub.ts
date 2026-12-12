@@ -54,6 +54,20 @@ export type PubHistoryChange = {
   to: unknown;
 };
 
+export type PubsPagination = {
+  page: number;
+  limit: number;
+  total: number;
+  pages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+};
+
+export type PubsListResponse = {
+  data: Pub[];
+  pagination?: PubsPagination;
+};
+
 export type PubHistoryEntry = {
   id: string;
   action: string;
@@ -95,6 +109,9 @@ export type Pub = {
   hasPoolTable?: boolean | null;
   hasDartsBoard?: boolean | null;
   hasAirConditioning?: boolean | null;
+  hasRealFire?: boolean | null;
+  hasCarPark?: boolean | null;
+  hasFunctionRoom?: boolean | null;
   closedDown?: boolean | null;
   createdAt: string;
   updatedAt?: string;

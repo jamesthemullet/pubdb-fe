@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { formatTierName } from "@/lib/formatTierName";
 import { getLoginHref } from "@/lib/loginRedirect";
 import styles from "./sidebar.module.css";
 
@@ -62,7 +63,7 @@ export default function Sidebar(){
         const used = subscription.limits.requestsPerMonth - subscription.remaining.month;
         const limit = subscription.limits.requestsPerMonth;
         const tier = subscription.tier ?? "";
-        const planName = `${tier.charAt(0).toUpperCase()}${tier.slice(1).toLowerCase()} plan`;
+        const planName = `${formatTierName(tier)} plan`;
         setPlanData({ planName, used, limit, pct: limit > 0 ? Math.round((used / limit) * 100) : 0 });
       })
       .catch(() => setPlanData(null));

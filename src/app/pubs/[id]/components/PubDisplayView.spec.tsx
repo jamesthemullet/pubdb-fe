@@ -102,6 +102,9 @@ describe("PubDisplayView", () => {
       ["hasPoolTable", "Pool table"],
       ["hasDartsBoard", "Darts board"],
       ["hasAirConditioning", "Air conditioning"],
+      ["hasRealFire", "Real fire"],
+      ["hasCarPark", "Car park"],
+      ["hasFunctionRoom", "Function room hire"],
     ] as const)('renders "%s" as an inactive chip when explicitly false', (field, label) => {
       renderView({ [field]: false });
       expect(screen.getByText(label)).toBeInTheDocument();
@@ -126,6 +129,9 @@ describe("PubDisplayView", () => {
       ["hasPoolTable", "Pool table"],
       ["hasDartsBoard", "Darts board"],
       ["hasAirConditioning", "Air conditioning"],
+      ["hasRealFire", "Real fire"],
+      ["hasCarPark", "Car park"],
+      ["hasFunctionRoom", "Function room hire"],
     ] as const)('does not render "%s" as an inactive chip when null', (field, label) => {
       renderView({ [field]: null });
       expect(screen.queryByText(label)).not.toBeInTheDocument();

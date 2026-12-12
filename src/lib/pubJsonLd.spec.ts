@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildPubJsonLd, type PubForJsonLd } from "./pubJsonLd";
+import {
+  buildCityItemListJsonLd,
+  buildPubJsonLd,
+  type PubForItemListJsonLd,
+  type PubForJsonLd,
+} from "./pubJsonLd";
 
 const basePub: PubForJsonLd = {
   name: "The Test Pub",
@@ -91,5 +96,36 @@ describe("buildPubJsonLd", () => {
       pageUrl
     );
     expect(jsonLd.openingHoursSpecification).toBeUndefined();
+  });
+});
+
+describe("buildCityItemListJsonLd", () => {
+  const siteUrl = "https://www.thepubdb.com";
+  const cityPageUrl = `${siteUrl}/pubs/in/london`;
+  const pubs: PubForItemListJsonLd[] = [
+    { id: "abc123", name: "The Test Pub" },
+    { id: "def456", name: "The Other Pub" },
+  ];
+
+  it("builds an ItemList block with a positioned ListItem per pub", () => {
+    const jsonLd = buildCityItemListJsonLd(pubs, cityPageUrl, siteUrl);
+
+    expect(jsonLd).toEqual({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      url: cityPageUrl,
+      numberOfItems: 2,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "The Test Pub", url: `${siteUrl}/pubs/abc123` },
+        { "@type": "ListItem", position: 2, name: "The Other Pub", url: `${siteUrl}/pubs/def456` },
+      ],
+    });
+  });
+
+  it("handles an empty pub list", () => {
+    const jsonLd = buildCityItemListJsonLd([], cityPageUrl, siteUrl);
+
+    expect(jsonLd.numberOfItems).toBe(0);
+    expect(jsonLd.itemListElement).toEqual([]);
   });
 });

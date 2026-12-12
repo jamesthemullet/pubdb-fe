@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/serverApiUrl", () => ({
   getServerApiUrl: () => "http://test-api",
-  getTestingApiKeyHeader: () => ({}),
 }));
 
 import ChangelogPage from "./page";

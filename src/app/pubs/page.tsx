@@ -33,7 +33,7 @@ import {
   enabledAmenities,
   type SavedSearchParams,
 } from "@/lib/savedSearches";
-import type { Pub, PubType } from "@/types/pub";
+import type { Pub, PubsListResponse, PubType } from "@/types/pub";
 import SavedSearches from "./components/SavedSearches";
 import styles from "./page.module.css";
 
@@ -63,7 +63,18 @@ function isSortOption(value: string): value is SortOption {
   return SORT_OPTIONS.some((opt) => opt === value);
 }
 
-type PubsApiResponse = { data: Pub[] };
+const VALID_AMENITY_KEYS = new Set<string>(
+  PUB_AMENITY_FIELDS.map(({ key }) => key)
+);
+
+function isPubAmenityKey(value: string): value is PubAmenityKey {
+  return VALID_AMENITY_KEYS.has(value);
+}
+
+function isPubType(value: string): value is PubType {
+  return PUB_TYPE_OPTIONS.some((opt) => opt.value === value);
+}
+
 type ApiErrorResponse = { message?: string; error?: string };
 
 const PAGE_SIZE = 50;
@@ -107,9 +118,6 @@ const PubRow = memo(function PubRow({
           <span className={styles.pubDistance}>{pub.distance.toFixed(1)} km</span>
         </td>
       )}
-      {/* <td className={styles.tdAmenities}>
-        <AmenityIconCell pub={pub} />
-      </td> */}
       <td className={styles.tdArrow}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path
@@ -190,6 +198,39 @@ const PubCard = memo(function PubCard({
   );
 });
 
+function PubsPageHeader(): ReactElement {
+  return (
+    <div className={styles.pageHeader}>
+      <div className={styles.pageHeaderLeft}>
+        <div className={styles.pageTitle}>
+          <h1 className={styles.heading}>All pubs</h1>
+          <span className={styles.apiBadge}>
+            <code>GET /pubs</code>
+          </span>
+        </div>
+        <p className={styles.pageDescription}>
+          Browse the live database. This view calls the same backend data
+          as the public API, plus authenticated filters (like "Edited by
+          me") that aren't part of the public contract.
+        </p>
+      </div>
+      <div className={styles.pageHeaderActions}>
+        <Link href="/add-pub" className={styles.btnPrimary}>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M6 1v10M1 6h10"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+          Add pub
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function PubsContent(): ReactElement {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -207,6 +248,9 @@ function PubsContent(): ReactElement {
   const urlLat = searchParams.get("lat") ?? "";
   const urlLng = searchParams.get("lng") ?? "";
   const [pubs, setPubs] = useState<Pub[]>([]);
+  const [pagination, setPagination] = useState<PubsListResponse["pagination"]>(
+    undefined
+  );
   const [page, setPage] = useState(() => {
     const parsed = Number.parseInt(urlPage, 10);
     return Number.isFinite(parsed) && parsed > 0 ? parsed - 1 : 0;
@@ -216,7 +260,8 @@ function PubsContent(): ReactElement {
   const [searchTerm, setSearchTerm] = useState(urlQuery);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(urlQuery);
   const [activeAmenities, setActiveAmenities] = useState<Set<PubAmenityKey>>(
-    () => new Set(urlAmenities.split(",").filter(Boolean) as PubAmenityKey[])
+    () =>
+      new Set(urlAmenities.split(",").filter(isPubAmenityKey))
   );
   const [sortBy, setSortBy] = useState<SortOption>(
     isSortOption(urlSort) ? urlSort : "name-asc"
@@ -228,7 +273,7 @@ function PubsContent(): ReactElement {
     urlView === "grid" ? "grid" : "list"
   );
   const [typeFilter, setTypeFilter] = useState<PubType | "">(
-    (urlType as PubType | "") || ""
+    isPubType(urlType) ? urlType : ""
   );
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [responseMs, setResponseMs] = useState<number | null>(null);
@@ -420,6 +465,7 @@ function PubsContent(): ReactElement {
       const cached = getCachedPubsResponse(cacheKey);
       if (cached) {
         setPubs(cached.data);
+        setPagination(cached.pagination);
         setResponseMs(cached.responseMs);
         setLoading(false);
         return;
@@ -437,10 +483,15 @@ function PubsContent(): ReactElement {
           throw { response: res, data: errorData };
         }
 
-        const data = (await res.json()) as PubsApiResponse;
+        const data = (await res.json()) as PubsListResponse;
         const pubsData = data.data ?? [];
         setPubs(pubsData);
-        setCachedPubsResponse(cacheKey, { data: pubsData, responseMs });
+        setPagination(data.pagination);
+        setCachedPubsResponse(cacheKey, {
+          data: pubsData,
+          responseMs,
+          pagination: data.pagination,
+        });
       } catch (err: unknown) {
         setResponseMs(null);
         if (isHttpErrorObject(err)) {
@@ -492,7 +543,9 @@ function PubsContent(): ReactElement {
     coords,
   ]);
 
-  const hasNextPage = pubs.length === PAGE_SIZE;
+  const hasNextPage = pagination
+    ? pagination.hasNext
+    : pubs.length === PAGE_SIZE;
   const hasPrevPage = page > 0;
 
   function toggleAmenity(key: PubAmenityKey): void {
@@ -563,35 +616,7 @@ function PubsContent(): ReactElement {
 
   return (
     <div className={styles.page}>
-      {/* Page header */}
-      <div className={styles.pageHeader}>
-        <div className={styles.pageHeaderLeft}>
-          <div className={styles.pageTitle}>
-            <h1 className={styles.heading}>All pubs</h1>
-            <span className={styles.apiBadge}>
-              <code>GET /pubs</code>
-            </span>
-          </div>
-          <p className={styles.pageDescription}>
-            Browse the live database. This view calls the same backend data
-            as the public API, plus authenticated filters (like "Edited by
-            me") that aren't part of the public contract.
-          </p>
-        </div>
-        <div className={styles.pageHeaderActions}>
-          <Link href="/add-pub" className={styles.btnPrimary}>
-            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-              <path
-                d="M6 1v10M1 6h10"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-            Add pub
-          </Link>
-        </div>
-      </div>
+      <PubsPageHeader />
 
       {/* Controls */}
       <div className={styles.controls}>
@@ -970,12 +995,13 @@ function PubsContent(): ReactElement {
 
       {/* Results metadata bar */}
       <div className={styles.resultsMeta}>
-        {/* TODO: show real result count (current page / total) once API returns a total count field */}
-        {/* <span className={styles.resultsCount}>
+        <span className={styles.resultsCount}>
           {loading
             ? "…"
-            : `${filteredPubs.length} / ${filteredPubs.length} pubs`}
-        </span> */}
+            : pagination
+              ? `${filteredPubs.length} / ${pagination.total} pubs`
+              : `${filteredPubs.length} pubs`}
+        </span>
         <div className={styles.resultsRight}>
           {responseMs !== null && (
             <span className={styles.responseTime}>
@@ -1046,8 +1072,6 @@ function PubsContent(): ReactElement {
                 {coords && (
                   <th className={styles.thDistance} scope="col">DISTANCE</th>
                 )}
-                {/* TODO: improve amenity display (icons unclear, title tooltip unreliable) before re-enabling */}
-                {/* <th className={styles.thAmenities}>AMENITIES</th> */}
                 <th className={styles.thArrow} scope="col">
                   <span className={styles.srOnly}>View</span>
                 </th>
@@ -1105,7 +1129,13 @@ function PubsContent(): ReactElement {
 
 export default function Pubs(): ReactElement {
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <div className={styles.page}>
+          <PubsPageHeader />
+        </div>
+      }
+    >
       <PubsContent />
     </Suspense>
   );

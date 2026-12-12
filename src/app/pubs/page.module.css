@@ -540,7 +540,6 @@
 .thName { width: 28%; }
 .thLocation { width: 22%; }
 .thDistance { width: 100px; }
-.thAmenities { width: auto; }
 .thArrow { width: 36px; }
 
 .tableRow {
@@ -613,10 +612,6 @@
 }
 
 /* Amenity icons */
-.tdAmenities {
-  white-space: nowrap;
-}
-
 .amenityGrid {
   display: flex;
   align-items: center;
@@ -851,6 +846,7 @@
     margin-left: 0;
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 
   .searchWrap {
@@ -858,8 +854,4 @@
     min-width: 0;
   }
 
-  .thAmenities,
-  .tdAmenities {
-    display: none;
-  }
 }
