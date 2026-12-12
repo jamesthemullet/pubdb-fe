@@ -1,9 +1,13 @@
-import { forwardAuthedRequest } from "../../../utils/forwardAuthedRequest";
+import { createApiProxyHandler } from "../../../utils/proxyHandler";
 
-export function GET(request: Request): Promise<Response> {
-  return forwardAuthedRequest(request, "/auth/me/saved-searches");
-}
+export const GET = createApiProxyHandler("/auth/me/saved-searches", {
+  forwardAuth: true,
+  includeApiKey: false,
+});
 
-export function POST(request: Request): Promise<Response> {
-  return forwardAuthedRequest(request, "/auth/me/saved-searches");
-}
+export const POST = createApiProxyHandler("/auth/me/saved-searches", {
+  forwardAuth: true,
+  includeApiKey: false,
+  method: "POST",
+  forwardBody: true,
+});
