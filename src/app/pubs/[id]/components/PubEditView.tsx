@@ -3,7 +3,12 @@
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { useState } from "react";
 import FieldErrorList from "@/app/components/pub-form/FieldErrorList";
-import { PUB_AMENITY_FIELDS, PUB_TYPE_OPTIONS, type PubAmenityKey } from "@/constants/pubFormFields";
+import {
+  nextAmenityValue,
+  PUB_AMENITY_FIELDS,
+  PUB_TYPE_OPTIONS,
+  type PubAmenityKey,
+} from "@/constants/pubFormFields";
 import type { BeerType } from "@/hooks/useBeerTypes";
 import type { CountryOption } from "@/hooks/useCountries";
 import { parsePastedAddress } from "@/lib/parsePastedAddress";
@@ -43,13 +48,6 @@ const AMENITY_FIELDS_NO_INDEPENDENT = PUB_AMENITY_FIELDS.filter(
 
 const AMENITY_HELP_FIELDS = AMENITY_FIELDS_NO_INDEPENDENT.filter((f) => f.description);
 
-// Clicking an amenity card cycles its value: unknown -> yes -> no -> unknown.
-const AMENITY_CYCLE: (boolean | null)[] = [null, true, false];
-
-function nextAmenityValue(current: boolean | null): boolean | null {
-  return AMENITY_CYCLE[(AMENITY_CYCLE.indexOf(current) + 1) % AMENITY_CYCLE.length];
-}
-
 const AMENITY_ICONS: Partial<Record<PubAmenityKey, ReactNode>> = {
   hasFood: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 1v4M5 7v6M9 1c0 0 0 4-2 4s-2 0-2 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /><path d="M10 1v12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>,
   hasSundayRoast: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 10c0-2.761 2.239-5 5-5s5 2.239 5 5H2z" stroke="currentColor" strokeWidth="1.2" /><path d="M7 5V3M5 3h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>,
@@ -68,6 +66,9 @@ const AMENITY_ICONS: Partial<Record<PubAmenityKey, ReactNode>> = {
   hasStepFreeAccess: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7l3.5 3.5L12 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   hasAccessibleToilet: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7l3.5 3.5L12 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   hasAirConditioning: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M2.5 3.5l9 7M2.5 10.5l9-7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>,
+  hasRealFire: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5C7 4 3.5 5.5 3.5 9a3.5 3.5 0 007 0c0-2-1.2-3-2-4.5-.3 1.2-1 1.8-1.5 2C7 5 7 3 7 1.5z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>,
+  hasCarPark: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.2" /><path d="M5.5 10.5v-7h2.25a2 2 0 010 4H5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  hasFunctionRoom: <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 12.5V5l5-3.5L12 5v7.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><path d="M5.5 12.5V8.5h3v4M1 12.5h12" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
 };
 
 export default function PubEditView({

@@ -63,6 +63,18 @@ function isSortOption(value: string): value is SortOption {
   return SORT_OPTIONS.some((opt) => opt === value);
 }
 
+const VALID_AMENITY_KEYS = new Set<string>(
+  PUB_AMENITY_FIELDS.map(({ key }) => key)
+);
+
+function isPubAmenityKey(value: string): value is PubAmenityKey {
+  return VALID_AMENITY_KEYS.has(value);
+}
+
+function isPubType(value: string): value is PubType {
+  return PUB_TYPE_OPTIONS.some((opt) => opt.value === value);
+}
+
 type ApiErrorResponse = { message?: string; error?: string };
 
 const PAGE_SIZE = 50;
@@ -106,9 +118,6 @@ const PubRow = memo(function PubRow({
           <span className={styles.pubDistance}>{pub.distance.toFixed(1)} km</span>
         </td>
       )}
-      {/* <td className={styles.tdAmenities}>
-        <AmenityIconCell pub={pub} />
-      </td> */}
       <td className={styles.tdArrow}>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
           <path
@@ -251,7 +260,8 @@ function PubsContent(): ReactElement {
   const [searchTerm, setSearchTerm] = useState(urlQuery);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState(urlQuery);
   const [activeAmenities, setActiveAmenities] = useState<Set<PubAmenityKey>>(
-    () => new Set(urlAmenities.split(",").filter(Boolean) as PubAmenityKey[])
+    () =>
+      new Set(urlAmenities.split(",").filter(isPubAmenityKey))
   );
   const [sortBy, setSortBy] = useState<SortOption>(
     isSortOption(urlSort) ? urlSort : "name-asc"
@@ -263,7 +273,7 @@ function PubsContent(): ReactElement {
     urlView === "grid" ? "grid" : "list"
   );
   const [typeFilter, setTypeFilter] = useState<PubType | "">(
-    (urlType as PubType | "") || ""
+    isPubType(urlType) ? urlType : ""
   );
   const [showAllFilters, setShowAllFilters] = useState(false);
   const [responseMs, setResponseMs] = useState<number | null>(null);
@@ -1062,8 +1072,6 @@ function PubsContent(): ReactElement {
                 {coords && (
                   <th className={styles.thDistance} scope="col">DISTANCE</th>
                 )}
-                {/* TODO: improve amenity display (icons unclear, title tooltip unreliable) before re-enabling */}
-                {/* <th className={styles.thAmenities}>AMENITIES</th> */}
                 <th className={styles.thArrow} scope="col">
                   <span className={styles.srOnly}>View</span>
                 </th>

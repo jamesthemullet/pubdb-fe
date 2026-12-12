@@ -282,6 +282,60 @@ describe("Pubs page", () => {
 		});
 	});
 
+	describe("amenities/type URL param validation", () => {
+		it("ignores an unknown ?type= value instead of sending it to the API", async () => {
+			mockSearchParams.set("type", "SPACESHIP");
+			const fetchMock = vi
+				.spyOn(globalThis, "fetch")
+				.mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
+
+			render(<Pubs />);
+
+			await screen.findByText("The Harp");
+
+			expect(screen.getByLabelText("Filter by type")).toHaveValue("");
+			const pubsCall = fetchMock.mock.calls.find((call) =>
+				(call[0] as string).includes("/api/pubs?"),
+			);
+			expect(pubsCall).toBeDefined();
+			const url = new URL(pubsCall?.[0] as string, "http://localhost");
+			expect(url.searchParams.get("type")).toBeNull();
+		});
+
+		it("keeps a known ?type= value", async () => {
+			mockSearchParams.set("type", "BAR");
+			vi.spyOn(globalThis, "fetch").mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
+
+			render(<Pubs />);
+
+			await screen.findByText("The Harp");
+
+			expect(screen.getByLabelText("Filter by type")).toHaveValue("BAR");
+		});
+
+		it("drops an unknown key from ?amenities= instead of sending it to the API", async () => {
+			mockSearchParams.set("amenities", "hasJukebox,hasFood");
+			const fetchMock = vi
+				.spyOn(globalThis, "fetch")
+				.mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
+
+			render(<Pubs />);
+
+			await screen.findByText("The Harp");
+
+			expect(
+				screen.getByRole("button", { name: "Food available" }),
+			).toHaveAttribute("aria-pressed", "true");
+			const pubsCall = fetchMock.mock.calls.find((call) =>
+				(call[0] as string).includes("/api/pubs?"),
+			);
+			expect(pubsCall).toBeDefined();
+			const url = new URL(pubsCall?.[0] as string, "http://localhost");
+			expect(url.searchParams.has("amenities[hasJukebox]")).toBe(false);
+			expect(url.searchParams.get("amenities[hasFood]")).toBe("true");
+		});
+	});
+
 	describe("edit status filter", () => {
 		it("hides the Show filter when the user is logged out", async () => {
 			vi.spyOn(globalThis, "fetch").mockImplementation(async () => jsonResponse({ data: SAMPLE_PUBS }));
