@@ -98,10 +98,10 @@ upgrade. Today this takes hand-written SQL. `AuthContext` already exposes `isAdm
 API enforces admin access with a 403, so the frontend guard only keeps non-admins from seeing an
 empty page.
 
-- [ ] **Depends on `pubdbapi`:** `GET /admin/users` (summary list plus `totals` and an engagement
+- [x] **Depends on `pubdbapi`:** `GET /admin/users` (summary list plus `totals` and an engagement
   label per user) and `GET /admin/users/:id` (per-user detail). These are planned in that repo's
   roadmap as "Admin user dashboard". Don't start the steps below until they ship.
-- [ ] `src/app/admin/layout.tsx` guard: redirect to `/` unless `isAdmin`, with `noindex` metadata,
+- [x] `src/app/admin/layout.tsx` guard: redirect to `/` unless `isAdmin`, with `noindex` metadata,
   and keep `/admin` out of `sitemap.ts` and `robots.ts`. Spec tests cover admin, non-admin and
   logged out.
 - [ ] `/admin` users page: four summary tiles (users, sign-ups in the last 7 days, active in the last
