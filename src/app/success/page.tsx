@@ -162,9 +162,9 @@ function SuccessContent(): ReactElement {
 
           <div className={styles.actions}>
             <Link href="/" className={styles.btn}>View Dashboard</Link>
-            {/* <Link href="/api-docs" className={styles.btn}>
+            <Link href="/docs" className={styles.btn}>
               API Documentation
-            </Link> */}
+            </Link>
           </div>
         </>
       ) : (
