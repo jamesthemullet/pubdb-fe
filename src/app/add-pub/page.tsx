@@ -79,6 +79,8 @@ const AMENITY_ICONS: Partial<Record<PubAmenityKey, ReactNode>> = {
   hasStepFreeAccess: <CheckIcon />,
   hasAccessibleToilet: <CheckIcon />,
   hasAirConditioning: <SnowflakeIcon />,
+  hasRealFire: <FlameIcon />,
+  hasCarPark: <CarParkIcon />,
 };
 
 // Design labels (override defaults for cleaner display)
@@ -100,6 +102,8 @@ const AMENITY_LABELS: Partial<Record<PubAmenityKey, string>> = {
   hasStepFreeAccess: "Step Free Access",
   hasAccessibleToilet: "Accessible Toilet",
   hasAirConditioning: "Air Conditioning",
+  hasRealFire: "Real fire",
+  hasCarPark: "Car park",
 };
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -701,6 +705,12 @@ function MusicIcon() {
 }
 function CheckIcon() {
   return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7l3.5 3.5L12 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+function FlameIcon() {
+  return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5C7 4 3.5 5.5 3.5 9a3.5 3.5 0 007 0c0-2-1.2-3-2-4.5-.3 1.2-1 1.8-1.5 2C7 5 7 3 7 1.5z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>;
+}
+function CarParkIcon() {
+  return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1.2" /><path d="M5.5 10.5v-7h2.25a2 2 0 010 4H5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 function SnowflakeIcon() {
   return <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1v12M2.5 3.5l9 7M2.5 10.5l9-7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>;

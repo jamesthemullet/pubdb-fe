@@ -18,7 +18,9 @@ export type PubAmenityKey =
   | "hasDj"
   | "hasPoolTable"
   | "hasDartsBoard"
-  | "hasAirConditioning";
+  | "hasAirConditioning"
+  | "hasRealFire"
+  | "hasCarPark";
 
 export type PubAmenityField = {
   key: PubAmenityKey;
@@ -71,6 +73,8 @@ export const PUB_AMENITY_FIELDS: PubAmenityField[] = [
   { key: "hasPoolTable", label: "Pool table" },
   { key: "hasDartsBoard", label: "Darts board" },
   { key: "hasAirConditioning", label: "Air conditioning" },
+  { key: "hasRealFire", label: "Real fire" },
+  { key: "hasCarPark", label: "Car park" },
 ];
 
 type AmenityValues = Partial<Record<PubAmenityKey, boolean | null | undefined>>;
