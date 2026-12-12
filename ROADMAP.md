@@ -85,7 +85,7 @@ reason.
   (`GET /pubs?city=Leeds`), a trimmed sample JSON response built from the pubs already on the
   page, a copy button (reuse the docs `CopyButton`), and links to `/docs`, pricing and
   `/register`. Include the pure request-builder helper and its tests in this step.
-- [ ] `ItemList` JSON-LD on city pages, alongside the existing per-pub `pubJsonLd`.
+- [x] `ItemList` JSON-LD on city pages, alongside the existing per-pub `pubJsonLd`.
 - [x] Add the city pages — and individual pub pages — to `sitemap.ts`, generated from the
   city-list endpoint. Split into a sitemap index if it passes Next's per-file limit.
 - [x] Internal links: "More pubs in {city}" on the pub detail page, so crawlers and visitors can

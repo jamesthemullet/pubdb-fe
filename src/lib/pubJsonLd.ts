@@ -71,3 +71,24 @@ export function buildPubJsonLd(pub: PubForJsonLd, pageUrl: string): Record<strin
 
   return jsonLd;
 }
+
+export type PubForItemListJsonLd = Pick<Pub, "id" | "name">;
+
+export function buildCityItemListJsonLd(
+  pubs: PubForItemListJsonLd[],
+  cityPageUrl: string,
+  siteUrl: string
+): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    url: cityPageUrl,
+    numberOfItems: pubs.length,
+    itemListElement: pubs.map((pub, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: pub.name,
+      url: `${siteUrl}/pubs/${pub.id}`,
+    })),
+  };
+}

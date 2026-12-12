@@ -26,6 +26,9 @@ describe("PUB_AMENITY_FIELDS", () => {
       { key: "hasPoolTable", label: "Pool table" },
       { key: "hasDartsBoard", label: "Darts board" },
       { key: "hasAirConditioning", label: "Air conditioning" },
+      { key: "hasRealFire", label: "Real fire" },
+      { key: "hasCarPark", label: "Car park" },
+      { key: "hasFunctionRoom", label: "Function room hire" },
     ]);
   });
 
