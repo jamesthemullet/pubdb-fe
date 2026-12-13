@@ -85,11 +85,11 @@ reason.
   (`GET /pubs?city=Leeds`), a trimmed sample JSON response built from the pubs already on the
   page, a copy button (reuse the docs `CopyButton`), and links to `/docs`, pricing and
   `/register`. Include the pure request-builder helper and its tests in this step.
-- [ ] `ItemList` JSON-LD on city pages, alongside the existing per-pub `pubJsonLd`.
-- [ ] Add the city pages — and individual pub pages — to `sitemap.ts`, generated from the
+- [x] `ItemList` JSON-LD on city pages, alongside the existing per-pub `pubJsonLd`.
+- [x] Add the city pages — and individual pub pages — to `sitemap.ts`, generated from the
   city-list endpoint. Split into a sitemap index if it passes Next's per-file limit.
-- [ ] Internal links: "More pubs in {city}" on the pub detail page, and a "Browse by city" section
-  on the homepage, so crawlers and visitors can reach the new pages.
+- [x] Internal links: "More pubs in {city}" on the pub detail page, so crawlers and visitors can
+  reach the new pages. (A homepage "Browse by city" section was tried and dropped.)
 
 ### 6. Admin user dashboard — *Internal tooling*
 An admin-only `/admin` area that shows who has signed up and how they use the API: who never made
@@ -98,10 +98,10 @@ upgrade. Today this takes hand-written SQL. `AuthContext` already exposes `isAdm
 API enforces admin access with a 403, so the frontend guard only keeps non-admins from seeing an
 empty page.
 
-- [ ] **Depends on `pubdbapi`:** `GET /admin/users` (summary list plus `totals` and an engagement
+- [x] **Depends on `pubdbapi`:** `GET /admin/users` (summary list plus `totals` and an engagement
   label per user) and `GET /admin/users/:id` (per-user detail). These are planned in that repo's
   roadmap as "Admin user dashboard". Don't start the steps below until they ship.
-- [ ] `src/app/admin/layout.tsx` guard: redirect to `/` unless `isAdmin`, with `noindex` metadata,
+- [x] `src/app/admin/layout.tsx` guard: redirect to `/` unless `isAdmin`, with `noindex` metadata,
   and keep `/admin` out of `sitemap.ts` and `robots.ts`. Spec tests cover admin, non-admin and
   logged out.
 - [ ] `/admin` users page: four summary tiles (users, sign-ups in the last 7 days, active in the last

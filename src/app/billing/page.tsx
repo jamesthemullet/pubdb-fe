@@ -5,6 +5,8 @@ import AuthGate from "@/app/components/auth-gate/AuthGate";
 import Pricing from "@/app/features/pricing/pricing";
 import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage, getResponseMessage } from "@/lib/errors";
+import { formatTierName } from "@/lib/formatTierName";
+import { TIERS } from "@/types/tier";
 import styles from "./page.module.css";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -338,7 +340,7 @@ export default function BillingPage(){
 
   const currencyLabel = billingData?.plan.currency?.toUpperCase() ?? "GBP";
   const acctId = billingData?.stripeCustomerId ?? null;
-  const isHobby = billingData?.plan.tier?.toUpperCase() === "HOBBY";
+  const isHobby = billingData?.plan.tier?.toUpperCase() === TIERS.HOBBY;
 
   if (!user) {
     return <AuthGate context="Billing" headingLevel={1} />;
@@ -376,10 +378,7 @@ export default function BillingPage(){
                 <p className={styles.cardEyebrow}>CURRENT PLAN</p>
                 <div className={styles.planNameRow}>
                   <h2 className={styles.planName}>
-                    {billingData
-                      ? billingData.plan.tier.charAt(0).toUpperCase() +
-                        billingData.plan.tier.slice(1).toLowerCase()
-                      : "—"}
+                    {billingData ? formatTierName(billingData.plan.tier) : "—"}
                   </h2>
                   <span className={styles.activeBadge}>
                     {billingData?.status?.toUpperCase() ?? "ACTIVE"}
@@ -513,10 +512,7 @@ export default function BillingPage(){
                     <div className={styles.invoiceLineLeft}>
                       <span className={styles.invoiceLineTitle}>
                         {billingData?.plan.tier
-                          ? `${
-                              billingData.plan.tier.charAt(0).toUpperCase() +
-                              billingData.plan.tier.slice(1).toLowerCase()
-                            } plan`
+                          ? `${formatTierName(billingData.plan.tier)} plan`
                           : "Subscription"}
                       </span>
                       <span className={styles.invoiceLineDetail}>

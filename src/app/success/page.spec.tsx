@@ -139,6 +139,19 @@ describe("SuccessPage", () => {
 			expect(link).toHaveAttribute("href", "/");
 		});
 
+		it("shows an API Documentation link pointing at /docs after successful verification", async () => {
+			vi.spyOn(globalThis, "fetch").mockResolvedValue(
+				jsonResponse(SAMPLE_STATUS),
+			);
+
+			render(<SuccessPage />);
+
+			const link = await screen.findByRole("link", {
+				name: "API Documentation",
+			});
+			expect(link).toHaveAttribute("href", "/docs");
+		});
+
 		it("shows an error message when verification fails", async () => {
 			vi.spyOn(globalThis, "fetch").mockResolvedValue(
 				jsonResponse({ message: "Session not found" }, 400),

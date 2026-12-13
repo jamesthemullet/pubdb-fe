@@ -31,6 +31,7 @@ describe("robots", () => {
       "/forgot-password",
       "/reset-password",
       "/success",
+      "/admin",
       "/api/",
     ]);
   });

@@ -131,7 +131,7 @@
   color: var(--accent-hover);
 }
 
-@media (max-width: 480px) {
+@media (--mobile) {
   .wrap {
     padding: 2.5rem var(--space-6) var(--space-8);
   }

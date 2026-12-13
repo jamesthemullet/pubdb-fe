@@ -109,6 +109,9 @@ export type Pub = {
   hasPoolTable?: boolean | null;
   hasDartsBoard?: boolean | null;
   hasAirConditioning?: boolean | null;
+  hasRealFire?: boolean | null;
+  hasCarPark?: boolean | null;
+  hasFunctionRoom?: boolean | null;
   closedDown?: boolean | null;
   createdAt: string;
   updatedAt?: string;

@@ -84,6 +84,41 @@ describe("CityPubsPage", () => {
     ).toHaveAttribute("href", "/pubs/pub-2");
   });
 
+  it("renders an ItemList JSON-LD block linking to each pub", async () => {
+    mockFetchResponses({
+      cities: ["Leeds"],
+      pubs: [
+        { id: "pub-1", name: "The Angel", city: "Leeds" },
+        { id: "pub-2", name: "The Oak", city: "Leeds" },
+      ],
+      total: 2,
+    });
+
+    render(await CityPubsPage({ params: leedsParams }));
+
+    const script = document.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    const jsonLd = JSON.parse(script?.innerHTML ?? "{}");
+
+    expect(jsonLd["@type"]).toBe("ItemList");
+    expect(jsonLd.url).toBe("https://www.thepubdb.com/pubs/in/leeds");
+    expect(jsonLd.numberOfItems).toBe(2);
+    expect(jsonLd.itemListElement).toEqual([
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "The Angel",
+        url: "https://www.thepubdb.com/pubs/pub-1",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "The Oak",
+        url: "https://www.thepubdb.com/pubs/pub-2",
+      },
+    ]);
+  });
+
   it("uses the singular 'pub' for a count of one", async () => {
     mockFetchResponses({
       cities: ["Leeds"],
