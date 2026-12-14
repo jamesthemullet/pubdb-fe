@@ -104,7 +104,7 @@ empty page.
 - [x] `src/app/admin/layout.tsx` guard: redirect to `/` unless `isAdmin`, with `noindex` metadata,
   and keep `/admin` out of `sitemap.ts` and `robots.ts`. Spec tests cover admin, non-admin and
   logged out.
-- [ ] `/admin` users page: four summary tiles (users, sign-ups in the last 7 days, active in the last
+- [x] `/admin` users page: four summary tiles (users, sign-ups in the last 7 days, active in the last
   7 days, rate-limited in the last 30 days), then a sortable, paginated users table with an
   engagement badge per row (`never-started` / `tried-and-left` / `active` / `hitting-limits`) and a
   filter by badge. Spec tests cover rendering, sorting and the empty state.
