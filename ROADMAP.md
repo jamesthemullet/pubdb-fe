@@ -108,7 +108,7 @@ empty page.
   7 days, rate-limited in the last 30 days), then a sortable, paginated users table with an
   engagement badge per row (`never-started` / `tried-and-left` / `active` / `hitting-limits`) and a
   filter by badge. Spec tests cover rendering, sorting and the empty state.
-- [ ] `/admin/users/[id]` detail page: profile, keys, a breakdown table by endpoint and status code,
+- [x] `/admin/users/[id]` detail page: profile, keys, a breakdown table by endpoint and status code,
   and a 30-day daily-requests chart. Spec tests.
 - [ ] Add an "Admin" link to the sidebar (`src/app/components/sidebar/sidebar.tsx`), shown only when
   `isAdmin`. Add an e2e test: an admin can open `/admin` and drill into a user; a non-admin is
