@@ -8,8 +8,9 @@ test.describe("Leaderboard page", () => {
       page.getByRole("heading", { level: 1, name: "Contributor leaderboard" })
     ).toBeVisible();
 
-    await expect(page.getByText("Alice Mock")).toBeVisible();
-    await expect(page.getByText("Bob Mock")).toBeVisible();
-    await expect(page.getByText("Carol Mock")).toBeVisible();
+    const table = page.getByRole("table");
+    await expect(table.getByText("Alice Mock")).toBeVisible();
+    await expect(table.getByText("Bob Mock")).toBeVisible();
+    await expect(table.getByText("Carol Mock")).toBeVisible();
   });
 });

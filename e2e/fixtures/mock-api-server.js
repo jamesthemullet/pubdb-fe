@@ -81,8 +81,12 @@ const ROUTES = {
 const server = http.createServer((req, res) => {
   const body = req.url ? ROUTES[req.url] : undefined;
   if (!body) {
-    res.writeHead(404, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ error: "not found" }));
+    // Deliberately not 404: SSR callers like src/app/pubs/[id]/layout.tsx
+    // treat a 404 as "this resource doesn't exist" and call notFound(). For
+    // routes we don't stub, mimic an unavailable backend instead so pages
+    // fall back to their client-side fetch (which tests mock via page.route).
+    res.writeHead(503, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "not stubbed by mock-api-server" }));
     return;
   }
   res.writeHead(200, { "Content-Type": "application/json" });
