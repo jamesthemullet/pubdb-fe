@@ -33,7 +33,7 @@ const ENGAGEMENT_BADGES: EngagementBadge[] = [
   "hitting-limits",
 ];
 
-function isEngagementBadge(value: unknown): value is EngagementBadge {
+export function isEngagementBadge(value: unknown): value is EngagementBadge {
   return (
     typeof value === "string" &&
     ENGAGEMENT_BADGES.includes(value as EngagementBadge)
