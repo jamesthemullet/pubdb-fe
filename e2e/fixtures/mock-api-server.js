@@ -76,6 +76,18 @@ const ROUTES = {
       },
     },
   },
+  // src/app/pubs/in/[city]/page.tsx resolves a city slug via /filters, then
+  // fetches that city's pubs; "Leeds" matches the "leeds" slug under test.
+  "/api/v1/filters": {
+    data: { cities: ["Leeds"] },
+  },
+  "/api/v1/pubs?city=Leeds&limit=50": {
+    data: [
+      { id: "mock-pub-1", name: "The Mock Angel", city: "Leeds", area: "City Centre" },
+      { id: "mock-pub-2", name: "The Mock Oak", city: "Leeds" },
+    ],
+    pagination: { total: 2 },
+  },
 };
 
 const server = http.createServer((req, res) => {
