@@ -17,6 +17,10 @@ test.describe("Changelog page", () => {
 
   test("falls back to the empty state when the backend returns 500", async ({ page }) => {
     await fetch(`${MOCK_API_URL}/__control__/changelog-fail`, { method: "PUT" });
+    // The page's fetch uses `revalidate: 300`, so the previous test's 200 response
+    // is in Next's data cache. In dev, a `cache-control: no-cache` request header
+    // (i.e. a hard refresh) bypasses that cache so the forced 500 is actually seen.
+    await page.setExtraHTTPHeaders({ "cache-control": "no-cache" });
     try {
       await page.goto("/changelog");
       await expect(page.getByText("No changelog entries yet.")).toBeVisible();
