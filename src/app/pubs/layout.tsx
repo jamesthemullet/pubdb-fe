@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Browse Pubs",
+  // A plain string here would drop the root template for pages under /pubs.
+  title: {
+    template: "%s | Pub DB",
+    default: "Browse Pubs",
+  },
   description:
     "Search and browse thousands of pubs from around the world. Filter by location, amenities, beer types, and more.",
   alternates: {
