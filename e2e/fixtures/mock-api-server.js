@@ -64,6 +64,24 @@ const LEADERBOARD_PERIOD = {
   ],
 };
 
+const CHANGELOG = {
+  data: [
+    {
+      version: "1.2.0",
+      date: "2026-01-01",
+      items: [
+        { type: "added", text: "Added the contributor leaderboard endpoint." },
+        { type: "fixed", text: "Fixed pagination on large result sets." },
+      ],
+    },
+    {
+      version: "1.1.0",
+      date: "2025-12-01",
+      items: [{ type: "changed", text: "Changed rate limits for the Hobby tier." }],
+    },
+  ],
+};
+
 const ROUTES = {
   "/api/v1/contributors/leaderboard": {
     data: {
@@ -88,9 +106,30 @@ const ROUTES = {
     ],
     pagination: { total: 2 },
   },
+  "/api/v1/changelog": CHANGELOG,
 };
 
+// Toggled by e2e/tests/changelog.spec.ts (via the /__control__/changelog-fail
+// endpoint below) to exercise the SSR page's backend-500 fallback, since
+// Playwright's page.route() can't intercept the Next.js server's own fetch.
+let changelogFailing = false;
+
 const server = http.createServer((req, res) => {
+  req.resume();
+
+  if (req.url === "/__control__/changelog-fail") {
+    changelogFailing = req.method === "PUT";
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  if (req.url === "/api/v1/changelog" && changelogFailing) {
+    res.writeHead(500, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "mock-api-server: forced failure" }));
+    return;
+  }
+
   const body = req.url ? ROUTES[req.url] : undefined;
   if (!body) {
     // Deliberately not 404: SSR callers like src/app/pubs/[id]/layout.tsx

@@ -6,7 +6,7 @@
   "prHourlyLimit": 10,
   "timezone": "Europe/London",
   "schedule": [
-    "after 4am and before 5am"
+    "after 4am and before 5am on monday"
   ],
   "rebaseWhen": "conflicted",
   "packageRules": [
