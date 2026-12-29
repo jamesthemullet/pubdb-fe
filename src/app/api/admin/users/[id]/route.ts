@@ -5,7 +5,7 @@ export function GET(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
   return params.then(({ id }) => {
-    const handler = createApiProxyHandler(`/api/v1/admin/users/${id}`, {
+    const handler = createApiProxyHandler(`/admin/users/${id}`, {
       forwardAuth: true,
       resourceName: "admin user detail",
     });

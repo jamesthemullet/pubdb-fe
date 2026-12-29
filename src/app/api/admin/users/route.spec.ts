@@ -17,15 +17,14 @@ describe("GET /api/admin/users", () => {
 
   it("proxies to the admin users endpoint and returns a successful response", async () => {
     const payload = {
-      data: {
-        totals: {
-          totalUsers: 1,
-          signUpsLast7Days: 0,
-          activeLast7Days: 1,
-          rateLimitedLast30Days: 0,
-        },
-        users: [],
+      totals: {
+        userCount: 1,
+        signupsLast7Days: 0,
+        activeUsersLast7Days: 1,
+        rateLimitedUsersLast30Days: 0,
       },
+      users: [],
+      nextCursor: null,
     };
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify(payload), {
@@ -41,7 +40,7 @@ describe("GET /api/admin/users", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.example.com/api/v1/admin/users",
+      "https://api.example.com/admin/users",
       expect.objectContaining({
         headers: expect.objectContaining({ Authorization: "Bearer admin-token" }),
       })

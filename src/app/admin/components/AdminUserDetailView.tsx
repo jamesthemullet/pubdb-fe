@@ -124,14 +124,16 @@ export default function AdminUserDetailView({
         <>
           <div className={styles.profile}>
             <h1 className={styles.title}>{data.displayName}</h1>
-            <span className={styles.email}>{data.email}</span>
+            {data.email && <span className={styles.email}>{data.email}</span>}
             <div className={styles.profileMeta}>
               <span>Signed up {formatDate(data.signedUpAt)}</span>
               <span>Last active {formatDate(data.lastActiveAt)}</span>
               <span>{data.requestsLast30Days.toLocaleString()} requests (30d)</span>
-              <span className={styles.badge} data-variant={data.engagement}>
-                {ENGAGEMENT_LABELS[data.engagement]}
-              </span>
+              {data.engagement && (
+                <span className={styles.badge} data-variant={data.engagement}>
+                  {ENGAGEMENT_LABELS[data.engagement]}
+                </span>
+              )}
             </div>
           </div>
 
@@ -197,7 +199,7 @@ export default function AdminUserDetailView({
 
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Requests, last 30 days</h2>
-            {data.dailyRequests.length === 0 ? (
+            {data.requestsLast30Days === 0 ? (
               <div className={styles.empty}>No requests yet.</div>
             ) : (
               <DailyRequestsChart data={data.dailyRequests} />

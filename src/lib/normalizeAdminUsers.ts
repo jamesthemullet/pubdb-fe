@@ -6,11 +6,11 @@ export type EngagementBadge =
 
 export type AdminUserSummary = {
   id: string;
-  email: string;
+  email: string | null;
   displayName: string;
   signedUpAt: string;
   lastActiveAt: string | null;
-  requestsLast30Days: number;
+  requestsLast7Days: number;
   engagement: EngagementBadge;
 };
 
@@ -24,6 +24,7 @@ export type AdminUsersTotals = {
 export type AdminUsersData = {
   users: AdminUserSummary[];
   totals: AdminUsersTotals;
+  nextCursor: string | null;
 };
 
 const ENGAGEMENT_BADGES: EngagementBadge[] = [
@@ -40,74 +41,63 @@ export function isEngagementBadge(value: unknown): value is EngagementBadge {
   );
 }
 
-function isAdminUserSummary(
-  item: unknown
-): item is Omit<AdminUserSummary, "lastActiveAt"> {
-  if (typeof item !== "object" || item === null) return false;
-  const obj = item as Record<string, unknown>;
-  return (
-    typeof obj.id === "string" &&
-    typeof obj.email === "string" &&
-    typeof obj.displayName === "string" &&
-    typeof obj.signedUpAt === "string" &&
-    typeof obj.requestsLast30Days === "number" &&
-    isEngagementBadge(obj.engagement)
-  );
+// Both username and email are nullable in the backend.
+export function adminDisplayName(username: unknown, email: unknown): string {
+  if (typeof username === "string" && username) return username;
+  if (typeof email === "string" && email) return email;
+  return "Unnamed user";
 }
 
-function normalizeUsers(value: unknown): AdminUserSummary[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter(isAdminUserSummary).map((user) => {
-    const raw = user as unknown as Record<string, unknown>;
-    return {
-      ...user,
-      lastActiveAt:
-        typeof raw.lastActiveAt === "string" ? raw.lastActiveAt : null,
-    };
-  });
+function normalizeUser(item: unknown): AdminUserSummary[] {
+  if (typeof item !== "object" || item === null) return [];
+  const obj = item as Record<string, unknown>;
+  if (
+    typeof obj.id !== "string" ||
+    typeof obj.createdAt !== "string" ||
+    typeof obj.requestsLast7Days !== "number" ||
+    !isEngagementBadge(obj.engagementLabel)
+  ) {
+    return [];
+  }
+  return [
+    {
+      id: obj.id,
+      email: typeof obj.email === "string" ? obj.email : null,
+      displayName: adminDisplayName(obj.username, obj.email),
+      signedUpAt: obj.createdAt,
+      lastActiveAt: typeof obj.lastUsed === "string" ? obj.lastUsed : null,
+      requestsLast7Days: obj.requestsLast7Days,
+      engagement: obj.engagementLabel,
+    },
+  ];
+}
+
+function toCount(value: unknown): number {
+  return typeof value === "number" ? value : 0;
 }
 
 function normalizeTotals(value: unknown): AdminUsersTotals {
-  const fallback: AdminUsersTotals = {
-    totalUsers: 0,
-    signUpsLast7Days: 0,
-    activeLast7Days: 0,
-    rateLimitedLast30Days: 0,
-  };
-  if (typeof value !== "object" || value === null) return fallback;
-  const obj = value as Record<string, unknown>;
+  const obj =
+    typeof value === "object" && value !== null
+      ? (value as Record<string, unknown>)
+      : {};
   return {
-    totalUsers:
-      typeof obj.totalUsers === "number" ? obj.totalUsers : fallback.totalUsers,
-    signUpsLast7Days:
-      typeof obj.signUpsLast7Days === "number"
-        ? obj.signUpsLast7Days
-        : fallback.signUpsLast7Days,
-    activeLast7Days:
-      typeof obj.activeLast7Days === "number"
-        ? obj.activeLast7Days
-        : fallback.activeLast7Days,
-    rateLimitedLast30Days:
-      typeof obj.rateLimitedLast30Days === "number"
-        ? obj.rateLimitedLast30Days
-        : fallback.rateLimitedLast30Days,
+    totalUsers: toCount(obj.userCount),
+    signUpsLast7Days: toCount(obj.signupsLast7Days),
+    activeLast7Days: toCount(obj.activeUsersLast7Days),
+    rateLimitedLast30Days: toCount(obj.rateLimitedUsersLast30Days),
   };
 }
 
 export function normalizeAdminUsers(payload: unknown): AdminUsersData {
-  const fallback: AdminUsersData = {
-    users: [],
-    totals: normalizeTotals(undefined),
-  };
-
-  if (typeof payload !== "object" || payload === null) return fallback;
-  const root = payload as Record<string, unknown>;
-  const rawData = root.data;
-  if (typeof rawData !== "object" || rawData === null) return fallback;
-  const data = rawData as Record<string, unknown>;
+  const root =
+    typeof payload === "object" && payload !== null
+      ? (payload as Record<string, unknown>)
+      : {};
 
   return {
-    users: normalizeUsers(data.users),
-    totals: normalizeTotals(data.totals),
+    users: Array.isArray(root.users) ? root.users.flatMap(normalizeUser) : [],
+    totals: normalizeTotals(root.totals),
+    nextCursor: typeof root.nextCursor === "string" ? root.nextCursor : null,
   };
 }
