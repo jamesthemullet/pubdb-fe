@@ -23,7 +23,7 @@ describe("GET /api/admin/users/[id]", () => {
   });
 
   it("proxies to the admin user detail endpoint for the given id", async () => {
-    const payload = { data: { id: "u1", email: "alice@example.com" } };
+    const payload = { profile: { id: "u1", email: "alice@example.com" } };
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse(payload));
 
     const response = await GET(
@@ -34,7 +34,7 @@ describe("GET /api/admin/users/[id]", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.example.com/api/v1/admin/users/u1",
+      "https://api.example.com/admin/users/u1",
       expect.objectContaining({
         headers: expect.objectContaining({ Authorization: "Bearer admin-token" }),
       })

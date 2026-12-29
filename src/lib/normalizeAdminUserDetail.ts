@@ -1,4 +1,8 @@
-import { type EngagementBadge, isEngagementBadge } from "./normalizeAdminUsers";
+import {
+  adminDisplayName,
+  type EngagementBadge,
+  isEngagementBadge,
+} from "./normalizeAdminUsers";
 
 export type AdminApiKeySummary = {
   id: string;
@@ -25,11 +29,11 @@ export type AdminDailyRequestPoint = {
 
 export type AdminUserDetail = {
   id: string;
-  email: string;
+  email: string | null;
   displayName: string;
   signedUpAt: string;
   lastActiveAt: string | null;
-  engagement: EngagementBadge;
+  engagement: EngagementBadge | null;
   requestsLast30Days: number;
   keys: AdminApiKeySummary[];
   breakdown: AdminEndpointBreakdownRow[];
@@ -63,20 +67,30 @@ function normalizeKeys(value: unknown): AdminApiKeySummary[] {
   });
 }
 
-function isBreakdownRow(item: unknown): item is AdminEndpointBreakdownRow {
-  if (typeof item !== "object" || item === null) return false;
+function normalizeBreakdownRow(item: unknown): AdminEndpointBreakdownRow[] {
+  if (typeof item !== "object" || item === null) return [];
   const obj = item as Record<string, unknown>;
-  return (
-    typeof obj.method === "string" &&
-    typeof obj.path === "string" &&
-    typeof obj.statusCode === "number" &&
-    typeof obj.count === "number"
-  );
+  if (
+    typeof obj.method !== "string" ||
+    typeof obj.endpoint !== "string" ||
+    typeof obj.statusCode !== "number" ||
+    typeof obj.count !== "number"
+  ) {
+    return [];
+  }
+  return [
+    {
+      method: obj.method,
+      path: obj.endpoint,
+      statusCode: obj.statusCode,
+      count: obj.count,
+    },
+  ];
 }
 
 function normalizeBreakdown(value: unknown): AdminEndpointBreakdownRow[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isBreakdownRow);
+  return value.flatMap(normalizeBreakdownRow);
 }
 
 function isDailyRequestPoint(item: unknown): item is AdminDailyRequestPoint {
@@ -90,34 +104,39 @@ function normalizeDailyRequests(value: unknown): AdminDailyRequestPoint[] {
   return value.filter(isDailyRequestPoint);
 }
 
+function latestLastUsed(keys: AdminApiKeySummary[]): string | null {
+  return keys.reduce<string | null>(
+    (latest, { lastUsed }) =>
+      lastUsed && (!latest || new Date(lastUsed) > new Date(latest))
+        ? lastUsed
+        : latest,
+    null
+  );
+}
+
 export function normalizeAdminUserDetail(payload: unknown): AdminUserDetail | null {
   if (typeof payload !== "object" || payload === null) return null;
   const root = payload as Record<string, unknown>;
-  const rawData = root.data;
-  if (typeof rawData !== "object" || rawData === null) return null;
-  const data = rawData as Record<string, unknown>;
+  if (typeof root.profile !== "object" || root.profile === null) return null;
+  const profile = root.profile as Record<string, unknown>;
 
-  if (
-    typeof data.id !== "string" ||
-    typeof data.email !== "string" ||
-    typeof data.displayName !== "string" ||
-    typeof data.signedUpAt !== "string" ||
-    typeof data.requestsLast30Days !== "number" ||
-    !isEngagementBadge(data.engagement)
-  ) {
+  if (typeof profile.id !== "string" || typeof profile.createdAt !== "string") {
     return null;
   }
 
+  const keys = normalizeKeys(root.keys);
+  const dailyRequests = normalizeDailyRequests(root.dailyRequestCounts);
+
   return {
-    id: data.id,
-    email: data.email,
-    displayName: data.displayName,
-    signedUpAt: data.signedUpAt,
-    lastActiveAt: typeof data.lastActiveAt === "string" ? data.lastActiveAt : null,
-    engagement: data.engagement,
-    requestsLast30Days: data.requestsLast30Days,
-    keys: normalizeKeys(data.keys),
-    breakdown: normalizeBreakdown(data.breakdown),
-    dailyRequests: normalizeDailyRequests(data.dailyRequests),
+    id: profile.id,
+    email: typeof profile.email === "string" ? profile.email : null,
+    displayName: adminDisplayName(profile.username, profile.email),
+    signedUpAt: profile.createdAt,
+    lastActiveAt: latestLastUsed(keys),
+    engagement: isEngagementBadge(root.engagementLabel) ? root.engagementLabel : null,
+    requestsLast30Days: dailyRequests.reduce((sum, day) => sum + day.count, 0),
+    keys,
+    breakdown: normalizeBreakdown(root.endpointBreakdown),
+    dailyRequests,
   };
 }

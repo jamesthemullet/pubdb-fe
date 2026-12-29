@@ -9,6 +9,8 @@ import {
 import styles from "./AdminUsersView.module.css";
 
 const PAGE_SIZE = 20;
+// The backend caps `limit` at 100.
+const FETCH_LIMIT = 100;
 
 const EMPTY_DATA: AdminUsersData = {
   users: [],
@@ -18,6 +20,7 @@ const EMPTY_DATA: AdminUsersData = {
     activeLast7Days: 0,
     rateLimitedLast30Days: 0,
   },
+  nextCursor: null,
 };
 
 const ENGAGEMENT_LABELS: Record<EngagementBadge, string> = {
@@ -35,7 +38,7 @@ const ENGAGEMENT_FILTERS: { key: EngagementBadge | "all"; label: string }[] = [
   { key: "hitting-limits", label: ENGAGEMENT_LABELS["hitting-limits"] },
 ];
 
-type SortKey = "displayName" | "signedUpAt" | "requestsLast30Days";
+type SortKey = "displayName" | "signedUpAt" | "requestsLast7Days";
 
 function formatDate(value: string | null): string {
   if (!value) return "—";
@@ -46,6 +49,27 @@ function formatDate(value: string | null): string {
     month: "short",
     year: "numeric",
   });
+}
+
+// Sorting and filtering happen client-side, so every backend page is needed.
+async function fetchAllUsers(): Promise<AdminUsersData> {
+  const users: AdminUsersData["users"] = [];
+  const seenCursors = new Set<string>();
+  let cursor: string | null = null;
+
+  while (true) {
+    const query = new URLSearchParams({ limit: String(FETCH_LIMIT) });
+    if (cursor) query.set("cursor", cursor);
+
+    const res = await fetch(`/api/admin/users?${query}`);
+    if (!res.ok) throw new Error(`Failed to load users: ${res.status}`);
+    const page = normalizeAdminUsers(await res.json());
+    users.push(...page.users);
+
+    cursor = page.nextCursor;
+    if (!cursor || seenCursors.has(cursor)) return { ...page, users };
+    seenCursors.add(cursor);
+  }
 }
 
 export default function AdminUsersView(): React.JSX.Element {
@@ -61,10 +85,7 @@ export default function AdminUsersView(): React.JSX.Element {
     async function fetchUsers(): Promise<void> {
       try {
         setError(null);
-        const res = await fetch("/api/admin/users");
-        if (!res.ok) throw new Error(`Failed to load users: ${res.status}`);
-        const raw: unknown = await res.json();
-        setData(normalizeAdminUsers(raw));
+        setData(await fetchAllUsers());
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load users");
       } finally {
@@ -85,8 +106,8 @@ export default function AdminUsersView(): React.JSX.Element {
       if (sortKey === "displayName") {
         return a.displayName.localeCompare(b.displayName);
       }
-      if (sortKey === "requestsLast30Days") {
-        return a.requestsLast30Days - b.requestsLast30Days;
+      if (sortKey === "requestsLast7Days") {
+        return a.requestsLast7Days - b.requestsLast7Days;
       }
       return new Date(a.signedUpAt).getTime() - new Date(b.signedUpAt).getTime();
     });
@@ -187,10 +208,10 @@ export default function AdminUsersView(): React.JSX.Element {
                 <th scope="col">Last active</th>
                 <th scope="col">
                   <SortButton
-                    label="Requests (30d)"
-                    active={sortKey === "requestsLast30Days"}
+                    label="Requests (7d)"
+                    active={sortKey === "requestsLast7Days"}
                     dir={sortDir}
-                    onClick={() => handleSort("requestsLast30Days")}
+                    onClick={() => handleSort("requestsLast7Days")}
                   />
                 </th>
                 <th scope="col">Engagement</th>
@@ -202,12 +223,14 @@ export default function AdminUsersView(): React.JSX.Element {
                   <td>
                     <div className={styles.userCell}>
                       <span className={styles.userName}>{user.displayName}</span>
-                      <span className={styles.userEmail}>{user.email}</span>
+                      {user.email && (
+                        <span className={styles.userEmail}>{user.email}</span>
+                      )}
                     </div>
                   </td>
                   <td>{formatDate(user.signedUpAt)}</td>
                   <td>{formatDate(user.lastActiveAt)}</td>
-                  <td className={styles.colNum}>{user.requestsLast30Days}</td>
+                  <td className={styles.colNum}>{user.requestsLast7Days}</td>
                   <td>
                     <span className={styles.badge} data-variant={user.engagement}>
                       {ENGAGEMENT_LABELS[user.engagement]}

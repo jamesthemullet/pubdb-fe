@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeAdminUserDetail } from "./normalizeAdminUserDetail";
 
-const VALID_KEY = {
+const KEY = {
   id: "k1",
   name: "Prod key",
   keyPrefix: "pk_live_",
@@ -12,120 +12,101 @@ const VALID_KEY = {
   usageCount: 10,
 };
 
-const VALID_BREAKDOWN_ROW = {
-  method: "GET",
-  path: "/pubs",
-  statusCode: 200,
-  count: 50,
-};
+const ROW = { endpoint: "/pubs", method: "GET", statusCode: 200, count: 50 };
 
-const VALID_DAILY_POINT = { date: "2026-02-01", count: 12 };
-
-const VALID_USER_DETAIL = {
-  id: "u1",
-  email: "alice@example.com",
-  displayName: "Alice",
-  signedUpAt: "2026-01-01T00:00:00.000Z",
-  lastActiveAt: "2026-02-01T00:00:00.000Z",
-  engagement: "active",
-  requestsLast30Days: 120,
-  keys: [VALID_KEY],
-  breakdown: [VALID_BREAKDOWN_ROW],
-  dailyRequests: [VALID_DAILY_POINT],
+const PAYLOAD = {
+  profile: {
+    id: "u1",
+    username: "alice",
+    email: "alice@example.com",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  engagementLabel: "active",
+  keys: [KEY],
+  endpointBreakdown: [ROW],
+  dailyRequestCounts: [
+    { date: "2026-01-31", count: 8 },
+    { date: "2026-02-01", count: 12 },
+  ],
 };
 
 describe("normalizeAdminUserDetail", () => {
-  it("returns null for a non-object payload", () => {
-    expect(normalizeAdminUserDetail(null)).toBeNull();
-    expect(normalizeAdminUserDetail("nope")).toBeNull();
+  it.each([null, "nope", {}, { profile: { id: "u1" } }])(
+    "returns null for %j",
+    (payload) => {
+      expect(normalizeAdminUserDetail(payload)).toBeNull();
+    }
+  );
+
+  it("maps the backend payload", () => {
+    expect(normalizeAdminUserDetail(PAYLOAD)).toEqual({
+      id: "u1",
+      email: "alice@example.com",
+      displayName: "alice",
+      signedUpAt: "2026-01-01T00:00:00.000Z",
+      lastActiveAt: "2026-02-01T00:00:00.000Z",
+      engagement: "active",
+      requestsLast30Days: 20,
+      keys: [KEY],
+      breakdown: [{ method: "GET", path: "/pubs", statusCode: 200, count: 50 }],
+      dailyRequests: PAYLOAD.dailyRequestCounts,
+    });
   });
 
-  it("returns null when payload.data is missing", () => {
-    expect(normalizeAdminUserDetail({})).toBeNull();
-  });
-
-  it("returns null when a required field is missing or engagement is unknown", () => {
-    expect(
-      normalizeAdminUserDetail({ data: { ...VALID_USER_DETAIL, email: undefined } })
-    ).toBeNull();
-    expect(
-      normalizeAdminUserDetail({
-        data: { ...VALID_USER_DETAIL, engagement: "super-fan" },
-      })
-    ).toBeNull();
-  });
-
-  it("parses a well-formed payload", () => {
-    const result = normalizeAdminUserDetail({ data: VALID_USER_DETAIL });
-
-    expect(result).toEqual(VALID_USER_DETAIL);
-  });
-
-  it("defaults lastActiveAt to null when it isn't a string", () => {
+  it("uses the most recent lastUsed across keys as lastActiveAt", () => {
+    const newest = "2026-03-01T00:00:00.000Z";
     const result = normalizeAdminUserDetail({
-      data: { ...VALID_USER_DETAIL, lastActiveAt: undefined },
+      ...PAYLOAD,
+      keys: [
+        { ...KEY, lastUsed: null },
+        { ...KEY, lastUsed: newest },
+        KEY,
+      ],
     });
 
-    expect(result?.lastActiveAt).toBeNull();
+    expect(result?.lastActiveAt).toBe(newest);
   });
 
-  it("drops keys missing required fields and defaults lastUsed to null", () => {
+  it("falls back to the email when username is null", () => {
     const result = normalizeAdminUserDetail({
-      data: {
-        ...VALID_USER_DETAIL,
-        keys: [VALID_KEY, { ...VALID_KEY, id: "k2", name: undefined }, "nope"],
-      },
+      ...PAYLOAD,
+      profile: { ...PAYLOAD.profile, username: null },
     });
 
-    expect(result?.keys).toEqual([VALID_KEY]);
-
-    const noLastUsed = normalizeAdminUserDetail({
-      data: {
-        ...VALID_USER_DETAIL,
-        keys: [{ ...VALID_KEY, lastUsed: undefined }],
-      },
-    });
-    expect(noLastUsed?.keys[0].lastUsed).toBeNull();
+    expect(result?.displayName).toBe("alice@example.com");
   });
 
-  it("drops breakdown rows missing required fields", () => {
-    const result = normalizeAdminUserDetail({
-      data: {
-        ...VALID_USER_DETAIL,
-        breakdown: [
-          VALID_BREAKDOWN_ROW,
-          { ...VALID_BREAKDOWN_ROW, statusCode: "200" },
-          "nope",
-        ],
-      },
-    });
-
-    expect(result?.breakdown).toEqual([VALID_BREAKDOWN_ROW]);
+  it("sets engagement to null when the label is missing or unknown", () => {
+    for (const engagementLabel of [undefined, "super-fan"]) {
+      const result = normalizeAdminUserDetail({ ...PAYLOAD, engagementLabel });
+      expect(result?.engagement).toBeNull();
+    }
   });
 
-  it("drops daily request points missing required fields", () => {
+  it("drops malformed keys, breakdown rows and daily points", () => {
     const result = normalizeAdminUserDetail({
-      data: {
-        ...VALID_USER_DETAIL,
-        dailyRequests: [VALID_DAILY_POINT, { date: "2026-02-02" }, "nope"],
-      },
+      ...PAYLOAD,
+      keys: [KEY, { ...KEY, name: undefined }, "nope"],
+      endpointBreakdown: [ROW, { ...ROW, statusCode: "200" }, "nope"],
+      dailyRequestCounts: [
+        { date: "2026-02-01", count: 12 },
+        { date: "2026-02-02" },
+        "nope",
+      ],
     });
 
-    expect(result?.dailyRequests).toEqual([VALID_DAILY_POINT]);
+    expect(result?.keys).toHaveLength(1);
+    expect(result?.breakdown).toHaveLength(1);
+    expect(result?.dailyRequests).toHaveLength(1);
   });
 
-  it("falls back to empty arrays when keys, breakdown or dailyRequests aren't arrays", () => {
-    const result = normalizeAdminUserDetail({
-      data: {
-        ...VALID_USER_DETAIL,
-        keys: undefined,
-        breakdown: undefined,
-        dailyRequests: undefined,
-      },
+  it("falls back to empty arrays when the lists are missing", () => {
+    expect(normalizeAdminUserDetail({ profile: PAYLOAD.profile })).toMatchObject({
+      keys: [],
+      breakdown: [],
+      dailyRequests: [],
+      requestsLast30Days: 0,
+      lastActiveAt: null,
     });
-
-    expect(result?.keys).toEqual([]);
-    expect(result?.breakdown).toEqual([]);
-    expect(result?.dailyRequests).toEqual([]);
   });
 });
